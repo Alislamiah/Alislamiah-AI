@@ -789,18 +789,23 @@ body{
 .account-btn{
     width:44px;
     height:44px;
+    min-width:44px;
+    min-height:44px;
     border-radius:50%;
-    border:1px solid rgba(255,255,255,.13);
-    background:rgba(255,255,255,.055);
+    border:2px solid rgba(255,255,255,.35);
+    background:linear-gradient(145deg,#087fff,#08b9ef);
     color:#fff;
-    display:flex;
+    display:flex !important;
     align-items:center;
     justify-content:center;
     cursor:pointer;
     overflow:hidden;
     padding:0;
     flex-shrink:0;
-    transition:.18s;
+    visibility:visible !important;
+    opacity:1 !important;
+    position:relative;
+    z-index:10;
 }
 .account-btn:active{transform:scale(.92)}
 .account-avatar-img{
@@ -833,7 +838,7 @@ body{
         <button class="top-button apps-btn" type="button" onclick="toggleApps()" title="Apps">⊞</button>
         <button class="account-btn" type="button" id="accountBtn" onclick="goToAccount()" title="الحساب">
             <img id="accountAvatarImg" class="account-avatar-img" src="" alt="" style="display:none;">
-            <span id="accountAvatarLetter" class="account-avatar-letter">?</span>
+            <span id="accountAvatarLetter" class="account-avatar-letter" style="display:flex;">?</span>
         </button>
         <div class="top-title">Alislamiah AI</div>
     </div>
@@ -2496,11 +2501,28 @@ document.addEventListener("keydown", function(event){
     }
 });
 
-// ===== كود الحماية (أضفه هنا) =====
+// ===== كود الحماية — Firebase Auth فقط (بدون localStorage) =====
 (function () {
-  const currentUser = localStorage.getItem("alislamiah_current_user");
-  if (!currentUser) {
-    window.location.href = "signin.html";
+  function gate() {
+    try {
+      if (!window.firebase || !firebase.auth) {
+        // انتظر تحميل Firebase قليلاً
+        setTimeout(gate, 50);
+        return;
+      }
+      firebase.auth().onAuthStateChanged(function (user) {
+        if (!user) {
+          window.location.href = "signin.html";
+        }
+      });
+    } catch (e) {
+      console.error(e);
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", gate);
+  } else {
+    gate();
   }
 })();
 /* =========================================
@@ -2555,114 +2577,89 @@ function closeApps(e) {
 </script>
 
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
-  authDomain: "alislamiah-ai-34202.firebaseapp.com",
-  projectId: "alislamiah-ai-34202",
-  storageBucket: "alislamiah-ai-34202.firebasestorage.app",
-  messagingSenderId: "683051452829",
-  appId: "1:683051452829:web:e96e40422c7f31e563c774",
-  measurementId: "G-LFQLND010S"
-};
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+  var firebaseConfig = {
+    apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+    authDomain: "alislamiah-ai-34202.firebaseapp.com",
+    projectId: "alislamiah-ai-34202",
+    storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+    messagingSenderId: "683051452829",
+    appId: "1:683051452829:web:e96e40422c7f31e563c774",
+    measurementId: "G-LFQLND010S"
+  };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+  try { firebase.initializeApp(firebaseConfig); } catch (e) {}
 
-function renderAccountAvatar(user) {
-  const img = document.getElementById("accountAvatarImg");
-  const letter = document.getElementById("accountAvatarLetter");
-  if (!img || !letter) return;
+  var auth = firebase.auth();
+  var db = null;
+  try { db = firebase.firestore(); } catch (e) {}
 
-  if (!user) {
-    letter.textContent = "?";
-    letter.style.display = "block";
+  function showAvatar(photoURL, name, email) {
+    var img = document.getElementById("accountAvatarImg");
+    var letter = document.getElementById("accountAvatarLetter");
+    if (!img || !letter) return;
+
+    name = name || (email ? String(email).split("@")[0] : "") || "U";
+    letter.textContent = (name.charAt(0) || "?").toUpperCase();
+    letter.style.display = "flex";
     img.style.display = "none";
-    img.removeAttribute("src");
-    return;
-  }
 
-  const name = user.displayName || user.name || (user.email ? user.email.split("@")[0] : "U") || "U";
-  const photoURL = user.photoURL || "";
+    if (!photoURL) return;
 
-  // نفس MGA-Code-Editor: صورة إن وُجدت وإلا الحرف الأول
-  if (photoURL) {
     img.onload = function () {
       img.style.display = "block";
       letter.style.display = "none";
     };
     img.onerror = function () {
-      letter.textContent = name.charAt(0).toUpperCase();
-      letter.style.display = "block";
+      letter.style.display = "flex";
       img.style.display = "none";
     };
     img.src = photoURL;
-  } else {
-    letter.textContent = name.charAt(0).toUpperCase();
-    letter.style.display = "block";
-    img.style.display = "none";
-    img.removeAttribute("src");
   }
 
-  try {
-    localStorage.setItem("alislamiah_current_user", JSON.stringify({
-      id: user.uid || user.id || "",
-      name: name,
-      email: user.email || "",
-      photoURL: photoURL
-    }));
-  } catch (e) {}
-}
-
-window.goToAccount = function () {
-  if (localStorage.getItem("alislamiah_current_user") || (auth && auth.currentUser)) {
-    window.location.href = "Settings.html";
-  } else {
-    window.location.href = "signin.html";
-  }
-};
-
-// عرض سريع من التخزين المحلي
-try {
-  const raw = localStorage.getItem("alislamiah_current_user");
-  if (raw) {
-    const u = JSON.parse(raw);
-    renderAccountAvatar({
-      uid: u.id,
-      displayName: u.name,
-      email: u.email,
-      photoURL: u.photoURL || ""
-    });
-  }
-} catch (e) {}
-
-// المصدر الحقيقي: Firebase (GitHub يعطي photoURL)
-onAuthStateChanged(auth, function (user) {
-  if (user) {
-    renderAccountAvatar(user);
-  } else {
-    try {
-      const raw = localStorage.getItem("alislamiah_current_user");
-      if (raw) {
-        const u = JSON.parse(raw);
-        renderAccountAvatar({
-          uid: u.id,
-          displayName: u.name,
-          email: u.email,
-          photoURL: u.photoURL || ""
-        });
-      } else {
-        renderAccountAvatar(null);
-      }
-    } catch (e) {
-      renderAccountAvatar(null);
+  window.goToAccount = function () {
+    var user = auth.currentUser;
+    if (user) {
+      window.location.href = "Settings.html";
+    } else {
+      window.location.href = "signin.html";
     }
+  };
+
+  function applyUser(user, fsData) {
+    if (!user) {
+      showAvatar("", "", "");
+      return;
+    }
+    var name = (fsData && fsData.name) || user.displayName || (user.email ? user.email.split("@")[0] : "U");
+    var email = (fsData && fsData.email) || user.email || "";
+    var photo = (fsData && fsData.photoURL) || user.photoURL || "";
+    showAvatar(photo, name, email);
   }
-});
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) {
+      showAvatar("", "", "");
+      return;
+    }
+    // أولاً من Auth
+    applyUser(user, null);
+    // ثم من Firestore إن وُجدت صورة/اسم مخصص
+    if (!db) return;
+    db.collection("users").doc(user.uid).get().then(function (snap) {
+      if (snap.exists) applyUser(user, snap.data());
+    }).catch(function (err) {
+      console.error(err);
+    });
+  });
+})();
 </script>
+
 
 
 
