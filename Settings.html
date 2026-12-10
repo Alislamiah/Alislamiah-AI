@@ -156,13 +156,18 @@ body{
     overflow:hidden;
 
     flex-shrink:0;
+
+    font-size:26px;
+    line-height:1;
 }
 
 .icon img{
-    width:27px;
-    height:27px;
+    width:32px;
+    height:32px;
 
-    object-fit:contain;
+    object-fit:cover;
+    border-radius:8px;
+    display:block;
 }
 
 
@@ -499,7 +504,7 @@ body{
 
 
 .setting .icon img.svc-icon{
-    width:28px;height:28px;object-fit:contain;border-radius:8px;
+    width:32px;height:32px;object-fit:cover;border-radius:8px;display:block;
 }
 .gemalot-overlay{
     display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);
@@ -590,7 +595,7 @@ body{
 
         
         <!-- ALISLAMIAH SERVICES -->
-        <div class="setting" onclick="window.location.href='https://alislamiah.github.io/Alislamiah-services/'">
+        <div class="setting" id="rowServices" onclick="window.location.href='https://alislamiah.github.io/Alislamiah-services/'">
             <div class="setting-left">
                 <div class="icon">
                     <img class="svc-icon" src="Alislamiah.png" alt="Alislamiah">
@@ -604,7 +609,7 @@ body{
         </div>
 
         <!-- GEMALOT AND AI -->
-        <div class="setting" onclick="openGemalotAI()">
+        <div class="setting" id="rowGemalot" onclick="openGemalotAI()">
             <div class="setting-left">
                 <div class="icon">
                     <img class="svc-icon" src="Gemalot.png" alt="Gemalot">
@@ -621,12 +626,13 @@ body{
 
         <div
             class="setting"
+            id="rowHistory"
             onclick="openHistory()">
 
             <div class="setting-left">
 
                 <div class="icon">
-                    🕘
+                    🕐
                 </div>
 
                 <div class="text">
@@ -650,6 +656,7 @@ body{
 <!-- SAVED PASSWORDS -->
 <div
     class="setting"
+    id="rowPasswords"
     onclick="window.location.href='saved.passwords.html'">
 
     <div class="setting-left">
@@ -679,7 +686,7 @@ body{
 
         <!-- DESKTOP SITE -->
 
-        <div class="setting">
+        <div class="setting" id="rowDesktop">
 
             <div class="setting-left">
 
@@ -721,6 +728,7 @@ body{
 
         <div
             class="setting"
+            id="rowSearchEngine"
             onclick="openSearchEngine()">
 
             <div class="setting-left">
@@ -728,6 +736,7 @@ body{
                 <div
                     class="icon"
                     id="currentEngineIcon">
+                    <img src="icon.png" alt="Alislamiah AI">
                 </div>
 
                 <div class="text">
@@ -754,6 +763,7 @@ body{
 
         <div
             class="setting"
+            id="rowDefaultBrowser"
             onclick="openDefaultBrowser()">
 
             <div class="setting-left">
@@ -784,6 +794,7 @@ body{
         <!-- LANGUAGE -->
         <div
             class="setting"
+            id="rowLanguage"
             onclick="openLanguage()">
 
             <div class="setting-left">
@@ -1553,26 +1564,19 @@ function applyLanguage(lang) {
     // عنوان القسم
     document.querySelector(".section-title").textContent = t.sectionTitle;
 
-    // الإعدادات
-    const settings = document.querySelectorAll(".setting");
-    
-    // History
-    settings[0].querySelector("h2").textContent = t.history;
-    settings[0].querySelector("p").textContent = t.historyDesc;
-
-    // Passwords
-    settings[1].querySelector("h2").textContent = t.passwords;
-    settings[1].querySelector("p").textContent = t.passwordsDesc;
-
-    // Desktop site
-    settings[2].querySelector("h2").textContent = t.desktop;
-    settings[2].querySelector("p").textContent = t.desktopDesc;
-
-    // Search Engine
-    settings[3].querySelector("h2").textContent = t.searchEngine;
-
-    // Default browser
-    settings[4].querySelector("h2").textContent = t.defaultBrowser;
+    // الإعدادات - بالـ ID وليس بالترتيب، حتى لا تنزاح العناوين إذا أضفنا صفا جديدا في الأعلى
+    // Services و Gemalot لا تترجم هنا، تبقى بعناوينها الأصلية
+    function setRow(id, title, desc){
+        var row = document.getElementById(id);
+        if(!row) return;
+        var h = row.querySelector("h2"); if(h && title) h.textContent = title;
+        var pp = row.querySelector("p"); if(pp && desc) pp.textContent = desc;
+    }
+    setRow("rowHistory", t.history, t.historyDesc);
+    setRow("rowPasswords", t.passwords, t.passwordsDesc);
+    setRow("rowDesktop", t.desktop, t.desktopDesc);
+    setRow("rowSearchEngine", t.searchEngine, null);
+    setRow("rowDefaultBrowser", t.defaultBrowser, null);
 
     // Language
     document.getElementById("langTitle").textContent = t.language;
