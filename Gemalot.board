@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101522">
+<title>Gemalot Board - Gelodoors 1 IME</title>
+<style>
+*{ box-sizing:border-box; margin:0; padding:0; font-family:"Segoe UI",Arial,sans-serif; user-select:none; }
+body{ background:#101522; color:white; min-height:100vh; display:flex; justify-content:center; align-items:center; }
+.app{ width:100%; max-width:600px; background:#171e2c; padding:12px; border-radius:20px; box-shadow:0 10px 40px #0008; }
+.toolbar{ display:flex; align-items:center; justify-content:space-around; gap:5px; padding:5px 0 13px; border-bottom:1px solid #ffffff17; }
+.tool{ width:62px; height:53px; border:0; background:transparent; color:#cbd4e5; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; cursor:pointer; font-size:11px; }
+.tool:active,.tool.active{ background:#29364b; color:#65b8ff; }
+.tool img{ width:25px; height:25px; object-fit:contain; }
+.more-icon{ font-size:24px; letter-spacing:2px; }
+.panel{ display:none; padding:14px; background:#202b3d; border-radius:15px; margin:12px 0; }
+.panel.show{ display:block; }
+.panel h3{ font-size:15px; margin-bottom:12px; }
+.services{ display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.service{ background:#29364b; border:1px solid #ffffff0b; border-radius:13px; padding:13px 8px; color:white; text-decoration:none; display:flex; align-items:center; gap:10px; font-size:12px; min-height:65px; }
+.service img{ width:30px; height:30px; object-fit:contain; }
+.service .emoji{ font-size:25px; }
+.languages{ display:flex; flex-wrap:wrap; gap:8px; }
+.lang{ background:#29364b; border:1px solid #ffffff20; padding:9px 13px; border-radius:9px; color:white; cursor:pointer; }
+.lang.selected{ background:#087bd0; border-color:#087bd0; }
+.output{ margin:12px 0; }
+.output textarea{ width:100%; height:75px; resize:vertical; border:1px solid #34435a; outline:none; background:#111a29; color:white; border-radius:12px; padding:12px; font-size:17px; }
+.keyboard{ margin-top:12px; }
+.row{ display:flex; justify-content:center; gap:5px; margin-bottom:8px; }
+.key{ flex:1; height:49px; max-width:65px; background:#303b4e; border:0; border-radius:7px; color:white; font-size:19px; box-shadow:0 2px 0 #111a29; cursor:pointer; }
+.key:active{ background:#087bd0; transform:translateY(1px); }
+.key.special{ background:#45536a; font-size:14px; }
+.key.shift-on{ background:#087bd0; color:white; }
+.key.blue{ background:#087bd0; }
+.key.space{ max-width:none; flex:5; font-size:14px; }
+.key.wide{ max-width:none; flex:1.5; }
+.footer{ text-align:center; font-size:10px; color:#76849a; padding:12px 0 3px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+ <div class="toolbar">
+  <button class="tool" onclick="togglePanel('languages')"><span style="font-size:22px">🌐</span>Languages</button>
+  <button class="tool" onclick="togglePanel('emoji')"><span style="font-size:23px">😊</span>Emoji</button>
+  <button class="tool" onclick="openGemalot()"><img src="https://Alislamiah.github.io/Alislamiah-AI/Gemalot.png" alt="Gemalot">Gemalot</button>
+  <button class="tool" onclick="togglePanel('more')"><span class="more-icon">•••</span>More</button>
+ </div>
+
+ <div class="panel" id="more">
+  <h3>More Services</h3>
+  <div class="services">
+   <a class="service" href="https://Alislamiah.github.io/Alislamiah-services/"><img src="https://Alislamiah.github.io/Alislamiah-AI/Alislamiah.png" alt=""><span>Alislamiah Services</span></a>
+   <a class="service" href="https://Alislamiah.github.io/Alislamiah-AI/"><img src="https://Alislamiah.github.io/Alislamiah-AI/Alislamiah-AI.png" alt=""><span>Alislamiah AI Browser</span></a>
+   <a class="service" href="https://Alislamiah.github.io/Alislamiah-AI/saved.passwords"><span class="emoji">🔑</span><span>Alislamiah Password Manager</span></a>
+  </div>
+ </div>
+
+ <div class="panel" id="languages">
+  <h3>Choose Languages</h3>
+  <div class="languages">
+   <button class="lang selected" onclick="setLang(this,'en','English')">English</button>
+   <button class="lang" onclick="setLang(this,'ar','العربية')">العربية</button>
+   <button class="lang" onclick="setLang(this,'fr','Français')">Français</button>
+   <button class="lang" onclick="setLang(this,'es','Español')">Español</button>
+   <button class="lang" onclick="setLang(this,'de','Deutsch')">Deutsch</button>
+   <button class="lang" onclick="setLang(this,'tr','Türkçe')">Türkçe</button>
+  </div>
+ </div>
+
+ <div class="panel" id="emoji">
+  <h3>Emoji</h3>
+  <div class="languages">
+   <button class="lang" onclick="insert('😊')">😊</button>
+   <button class="lang" onclick="insert('❤️')">❤️</button>
+   <button class="lang" onclick="insert('😂')">😂</button>
+   <button class="lang" onclick="insert('🔥')">🔥</button>
+   <button class="lang" onclick="insert('👍')">👍</button>
+   <button class="lang" onclick="insert('😍')">😍</button>
+   <button class="lang" onclick="insert('✨')">✨</button>
+   <button class="lang" onclick="insert('🌹')">🌹</button>
+  </div>
+ </div>
+
+ <div class="output">
+  <textarea id="output" placeholder="Start typing..." autofocus></textarea>
+ </div>
+
+ <div class="keyboard" id="keyboard">
+  <div class="row" id="row1"></div>
+  <div class="row" id="row2"></div>
+  <div class="row" id="row3"></div>
+  <div class="row">
+   <button class="key special wide" id="symBtn" onclick="switchSymbols()">?123</button>
+   <button class="key special" onclick="insert(',')">,</button>
+   <button class="key space" id="spaceBtn" onclick="insert(' ')">English</button>
+   <button class="key special" onclick="insert('.')">.</button>
+   <button class="key blue wide" onclick="insert('\n')">↵</button>
+  </div>
+ </div>
+
+ <div class="footer">Gemalot Board · Gelodoors 1 System IME</div>
+</div>
+
+<script>
+const output = document.getElementById("output");
+let currentLang = "en";
+let symbols = false;
+let shiftActive = false;
+
+const layouts = {
+ en: [
+  ["q","w","e","r","t","y","u","i","o","p"],
+  ["a","s","d","f","g","h","j","k","l"],
+  ["⇧","z","x","c","v","b","n","m","⌫"]
+ ],
+ ar: [
+  ["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح"],
+  ["ش","س","ي","ب","ل","ا","ت","ن","م"],
+  ["⇧","ئ","ء","ؤ","ر","ى","ة","و","⌫"]
+ ],
+ ar_shift: [
+  ["َ","ً","ُ","ٌ","لإ","إ","‘","÷","×","؛"],
+  ["ِ","ٍ","]","[","لأ","أ","ـ","،","/"],
+  ["⇧","~","ْ","}","{","لآ","آ","’","⌫"]
+ ],
+ fr: [
+  ["a","z","e","r","t","y","u","i","o","p"],
+  ["q","s","d","f","g","h","j","k","l","m"],
+  ["⇧","w","x","c","v","b","n","é","è","⌫"]
+ ],
+ es: [
+  ["q","w","e","r","t","y","u","i","o","p"],
+  ["a","s","d","f","g","h","j","k","l","ñ"],
+  ["⇧","z","x","c","v","b","n","m","⌫"]
+ ],
+ de: [
+  ["q","w","e","r","t","z","u","i","o","p","ü"],
+  ["a","s","d","f","g","h","j","k","l","ö","ä"],
+  ["⇧","y","x","c","v","b","n","m","ß","⌫"]
+ ],
+ tr: [
+  ["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],
+  ["a","s","d","f","g","h","j","k","l","ş","i"],
+  ["⇧","z","x","c","v","b","n","m","ö","ç","⌫"]
+ ]
+};
+
+const symbolLayout = [
+ ["1","2","3","4","5","6","7","8","9","0"],
+ ["@","#","$","%","&","-","+","(",")"],
+ ["=","*","\"","'",";",":","/","⌫"]
+];
+
+function renderKeyboard() {
+ let rows;
+ if (symbols) {
+  rows = symbolLayout;
+ } else if (currentLang === "ar" && shiftActive) {
+  rows = layouts.ar_shift;
+ } else {
+  rows = layouts[currentLang] || layouts.en;
+ }
+
+ ["row1","row2","row3"].forEach((id, index) => {
+  const row = document.getElementById(id);
+  row.innerHTML = "";
+  rows[index].forEach(char => {
+   const btn = document.createElement("button");
+   btn.className = "key";
+   let displayChar = (shiftActive && !symbols && currentLang !== "ar" && char !== "⇧" && char !== "⌫")
+    ? char.toUpperCase()
+    : char;
+   btn.textContent = displayChar;
+
+   if (char === "⌫") {
+    btn.classList.add("special");
+    btn.onclick = backspace;
+   } else if (char === "⇧") {
+    btn.classList.add("special");
+    if (shiftActive) btn.classList.add("shift-on");
+    btn.onclick = toggleShift;
+   } else {
+    btn.onclick = () => {
+     insert(displayChar);
+     if (shiftActive) { shiftActive = false; renderKeyboard(); }
+    };
+   }
+   row.appendChild(btn);
+  });
+ });
+}
+
+function insert(value) {
+ const start = output.selectionStart;
+ const end = output.selectionEnd;
+ output.setRangeText(value, start, end, "end");
+ output.focus();
+ if (window.GelodoorsIME) window.GelodoorsIME.commitText(value);
+}
+
+function backspace() {
+ const start = output.selectionStart;
+ const end = output.selectionEnd;
+ if (start !== end) output.setRangeText("", start, end, "end");
+ else if (start > 0) output.setRangeText("", start - 1, start, "end");
+ output.focus();
+ if (window.GelodoorsIME) window.GelodoorsIME.deleteSurroundingText(1);
+}
+
+function toggleShift() {
+ shiftActive = !shiftActive;
+ renderKeyboard();
+}
+
+function togglePanel(id) {
+ document.querySelectorAll(".panel").forEach(p => { if (p.id !== id) p.classList.remove("show"); });
+ document.getElementById(id).classList.toggle("show");
+}
+
+function setLang(btn, lang, label) {
+ currentLang = lang;
+ shiftActive = false;
+ symbols = false;
+ output.dir = (lang === "ar") ? "rtl" : "ltr";
+ document.getElementById("spaceBtn").textContent = label;
+ document.getElementById("symBtn").textContent = "?123";
+ document.querySelectorAll("#languages .lang").forEach(b => b.classList.remove("selected"));
+ btn.classList.add("selected");
+ renderKeyboard();
+}
+
+function switchSymbols() {
+ symbols = !symbols;
+ document.getElementById("symBtn").textContent = symbols ? "ABC" : "?123";
+ renderKeyboard();
+}
+
+function openGemalot() {
+ location.href = "https://Alislamiah.github.io/Gemalot";
+}
+
+renderKeyboard();
+</script>
+</body>
+</html>
