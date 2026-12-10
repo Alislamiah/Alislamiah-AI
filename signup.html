@@ -84,6 +84,7 @@ h1{font-size:24px;margin-bottom:6px}
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
@@ -97,15 +98,57 @@ h1{font-size:24px;margin-bottom:6px}
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
 
   let tempData = null;
 
-  function getSavedPasswords() {
-    return JSON.parse(localStorage.getItem("alislamiah_saved_passwords") || "[]");
+  function deviceId(){ return "cloud"; }
+
+  async function setCurrentUser(user) {
+    const payload = {
+      id: user.id || user.uid || "",
+      name: user.name || "",
+      email: user.email || "",
+      photoURL: user.photoURL || ""
+    };
+    /* session in Firestore only */
+
+    const uid = payload.id;
+    if (!uid) return;
+
+    await setDoc(doc(db, "users", uid), {
+      name: payload.name,
+      email: payload.email,
+      photoURL: payload.photoURL || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    const did = deviceId();
+    await setDoc(doc(db, "devices", did), {
+      accounts: arrayUnion(uid),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    await setDoc(doc(db, "devices", did, "profiles", uid), {
+      uid,
+      name: payload.name,
+      email: payload.email,
+      photoURL: payload.photoURL || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
   }
 
-  function setCurrentUser(user) {
-    localStorage.setItem("alislamiah_current_user", JSON.stringify(user));
+  async function savePasswordToFirestore(uid, item) {
+    if (!uid) return;
+    const ref = doc(db, "users", uid, "vault", "passwords");
+    const snap = await getDoc(ref);
+    let items = [];
+    if (snap.exists() && Array.isArray(snap.data().items)) items = snap.data().items;
+    const exists = items.find(s => s.email === item.email && (s.site || "Alislamiah AI") === (item.site || "Alislamiah AI"));
+    if (!exists) {
+      items.push(item);
+      await setDoc(ref, { items, updatedAt: serverTimestamp() }, { merge: true });
+    }
   }
 
   async function signup() {
@@ -137,12 +180,10 @@ h1{font-size:24px;margin-bottom:6px}
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-
       await updateProfile(user, { displayName: name });
 
-      tempData = { name, email, password };
-      setCurrentUser({ id: user.uid, name, email });
-
+      tempData = { id: user.uid, name, email, password, photoURL: "" };
+      await setCurrentUser({ id: user.uid, name, email, photoURL: "" });
       document.getElementById("saveModal").classList.add("show");
     } catch (error) {
       msg.className = "message error";
@@ -154,22 +195,19 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  function saveYes() {
+  async function saveYes() {
     if (!tempData) return;
-
-    const saved = getSavedPasswords();
-    const exists = saved.find(s => s.email === tempData.email);
-
-    if (!exists) {
-      saved.push({
+    try {
+      await savePasswordToFirestore(tempData.id, {
         name: tempData.name,
         email: tempData.email,
         password: tempData.password,
+        site: "Alislamiah AI",
         savedAt: new Date().toISOString()
       });
-      localStorage.setItem("alislamiah_saved_passwords", JSON.stringify(saved));
+    } catch (e) {
+      console.error(e);
     }
-
     document.getElementById("saveModal").classList.remove("show");
     window.location.href = "index.html";
   }
@@ -179,10 +217,17 @@ h1{font-size:24px;margin-bottom:6px}
     window.location.href = "index.html";
   }
 
-  // ربط الأحداث والأزرار
-  document.getElementById("signupBtn").addEventListener("click", signup);
-  document.getElementById("saveYesBtn").addEventListener("click", saveYes);
-  document.getElementById("saveNoBtn").addEventListener("click", saveNo);
+  window.signup = signup;
+  window.saveYes = saveYes;
+  window.saveNo = saveNo;
+
+  const signupBtn = document.getElementById("signupBtn");
+  const saveYesBtn = document.getElementById("saveYesBtn");
+  const saveNoBtn = document.getElementById("saveNoBtn");
+  if (signupBtn) signupBtn.addEventListener("click", signup);
+  if (saveYesBtn) saveYesBtn.addEventListener("click", saveYes);
+  if (saveNoBtn) saveNoBtn.addEventListener("click", saveNo);
 </script>
+
 </body>
 </html>

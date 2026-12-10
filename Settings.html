@@ -466,6 +466,65 @@ body{
 
 }
 
+
+/* ===== YOU AND ALISLAMIAH (ACCOUNT) ===== */
+.you-section{margin-bottom:22px;}
+.you-title{color:#7187a5;font-size:13px;font-weight:bold;letter-spacing:1px;margin:0 5px 12px;}
+.account-card{background:#0a1525;border:1px solid #17283e;border-radius:18px;padding:18px;box-shadow:0 15px 45px rgba(0,0,0,.35);}
+.account-row{display:flex;align-items:center;gap:14px;}
+.avatar-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+.account-avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:linear-gradient(145deg,#087fff,#08b9ef);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:#fff;overflow:hidden;border:2px solid rgba(255,255,255,.18);}
+.account-avatar img{width:100%;height:100%;object-fit:cover;display:block;}
+.edit-photo-btn{position:absolute;bottom:-2px;right:-2px;width:28px;height:28px;border-radius:50%;border:2px solid #0a1525;background:#173967;color:#fff;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;}
+.edit-photo-btn:active{transform:scale(.92)}
+.account-meta{flex:1;min-width:0;}
+.account-meta h2{font-size:17px;font-weight:600;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.account-meta p{font-size:13px;color:#9aa9bd;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.accounts-toggle{margin-top:14px;width:100%;height:44px;border:1px solid #1e3350;border-radius:12px;background:#0d1a2c;color:#c9d7ea;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;}
+.accounts-toggle:active{background:#122238}
+.accounts-panel{display:none;margin-top:10px;border:1px solid #1e3350;border-radius:14px;overflow:hidden;background:#081321;}
+.accounts-panel.show{display:block}
+.account-option{width:100%;border:0;border-bottom:1px solid #16263b;background:transparent;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;}
+.account-option:last-child{border-bottom:none}
+.account-option:active{background:#122238}
+.account-option .mini-av{width:36px;height:36px;border-radius:50%;background:#1e5790;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;overflow:hidden;flex-shrink:0;}
+.account-option .mini-av img{width:100%;height:100%;object-fit:cover;}
+.account-option .opt-info{flex:1;min-width:0;}
+.account-option .opt-info strong{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.account-option .opt-info small{display:block;color:#9aa9bd;font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.account-option.active-acc{background:rgba(8,127,255,.12);}
+.add-account-btn{width:100%;border:0;border-top:1px solid #1e3350;background:#0d1a2c;color:#4da3ff;padding:13px 14px;font-size:14px;font-weight:600;cursor:pointer;text-align:center;}
+.add-account-btn:active{background:#122238}
+#photoFileInput{display:none;}
+
+
+.setting .icon img.svc-icon{
+    width:28px;height:28px;object-fit:contain;border-radius:8px;
+}
+.gemalot-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);
+    z-index:2000;align-items:flex-end;justify-content:center;
+}
+.gemalot-overlay.show{display:flex}
+.gemalot-sheet{
+    width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
+    background:#0a1525;border-radius:20px 20px 0 0;
+    border:1px solid #17283e;padding:18px 18px 28px;
+}
+.gemalot-sheet h3{font-size:18px;margin:0 0 6px}
+.gemalot-sheet .sub{color:#9aa9bd;font-size:13px;margin-bottom:16px}
+.gemalot-row{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:12px;padding:14px 0;border-bottom:1px solid #16263b;
+}
+.gemalot-row:last-child{border-bottom:none}
+.gemalot-row .txt h4{font-size:15px;margin:0 0 4px;font-weight:600}
+.gemalot-row .txt p{font-size:12px;color:#9aa9bd;margin:0;line-height:1.45}
+.gemalot-close{
+    width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;
+    background:#173967;color:#fff;font-size:15px;cursor:pointer;
+}
+
 </style>
 
 </head>
@@ -492,6 +551,35 @@ body{
 
 <main class="container">
 
+    <!-- YOU AND ALISLAMIAH -->
+    <div class="you-section">
+        <div class="you-title">You and Alislamiah</div>
+        <div class="account-card">
+            <div class="account-row">
+                <div class="avatar-wrap">
+                    <div class="account-avatar" id="settingsAvatar">
+                        <span id="settingsAvatarLetter">?</span>
+                    </div>
+                    <button type="button" class="edit-photo-btn" id="editPhotoBtn" title="Change photo">✏️</button>
+                </div>
+                <div class="account-meta">
+                    <h2 id="settingsUserName">Guest</h2>
+                    <p id="settingsUserEmail">Not signed in</p>
+                </div>
+            </div>
+            <button type="button" class="accounts-toggle" id="accountsToggleBtn">
+                <span>⬇️</span>
+                <span>More accounts</span>
+            </button>
+            <div class="accounts-panel" id="accountsPanel">
+                <div id="accountsList"></div>
+                <button type="button" class="add-account-btn" id="addAccountBtn">Add account</button>
+            </div>
+        </div>
+        <input type="file" id="photoFileInput" accept="image/*" capture="environment">
+    </div>
+
+
     <div class="section-title">
         SETTINGS
     </div>
@@ -499,6 +587,35 @@ body{
 
     <div class="settings-box">
 
+
+        
+        <!-- ALISLAMIAH SERVICES -->
+        <div class="setting" onclick="window.location.href='https://alislamiah.github.io/Alislamiah-services/'">
+            <div class="setting-left">
+                <div class="icon">
+                    <img class="svc-icon" src="Alislamiah.png" alt="Alislamiah">
+                </div>
+                <div class="text">
+                    <h2>Alislamiah services</h2>
+                    <p>Open Alislamiah services</p>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
+        <!-- GEMALOT AND AI -->
+        <div class="setting" onclick="openGemalotAI()">
+            <div class="setting-left">
+                <div class="icon">
+                    <img class="svc-icon" src="Gemalot.png" alt="Gemalot">
+                </div>
+                <div class="text">
+                    <h2>Gemalot and AI</h2>
+                    <p>AI assistant settings (like Copilot)</p>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
 
         <!-- HISTORY -->
 
@@ -1546,6 +1663,353 @@ window.addEventListener(
     }
 );
 
+</script>
+
+
+
+
+
+<div class="gemalot-overlay" id="gemalotOverlay" onclick="if(event.target===this)closeGemalotAI()">
+  <div class="gemalot-sheet" onclick="event.stopPropagation()">
+    <h3>Gemalot and AI</h3>
+    <p class="sub">إعدادات المساعد الذكي — مشابهة لـ Copilot في Edge</p>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Show Gemalot</h4>
+        <p>إظهار مدخل Gemalot في شريط الواجهة</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_showGemalot" onchange="saveGemalotSetting('showGemalot', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Gemalot new tab page</h4>
+        <p>تفعيل صفحة تبويب جديدة بمساعدة Gemalot</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_newTab" onchange="saveGemalotSetting('newTab', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Enable Journeys</h4>
+        <p>ملخصات من التصفح لمواصلة المهام والاقتراحات</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_journeys" onchange="saveGemalotSetting('journeys', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Read context on the web</h4>
+        <p>السماح لـ Gemalot بقراءة سياق الصفحة لتحسين الإجابات</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_context" onchange="saveGemalotSetting('context', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Video Summary with Transcripts</h4>
+        <p>ملخص فيديو متقدم مع ترجمات وطوابع زمنية</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_videoSummary" onchange="saveGemalotSetting('videoSummary', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Smart Gemalot Suggestions</h4>
+        <p>اقتراحات سريعة عندما يمكن لـ Gemalot المساعدة</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_suggestions" onchange="saveGemalotSetting('suggestions', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="gemalot-row">
+      <div class="txt">
+        <h4>Gemalot Preview features</h4>
+        <p>الوصول المبكر لميزات Gemalot الجديدة</p>
+      </div>
+      <label class="switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="g_preview" onchange="saveGemalotSetting('preview', this.checked)">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <button type="button" class="gemalot-close" onclick="closeGemalotAI()">Done</button>
+  </div>
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script>
+(function(){
+  var firebaseConfig = {
+    apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
+    authDomain: "alislamiah-ai-34202.firebaseapp.com",
+    projectId: "alislamiah-ai-34202",
+    storageBucket: "alislamiah-ai-34202.firebasestorage.app",
+    messagingSenderId: "683051452829",
+    appId: "1:683051452829:web:e96e40422c7f31e563c774",
+    measurementId: "G-LFQLND010S"
+  };
+  try { firebase.initializeApp(firebaseConfig); } catch (e) {}
+  var auth = firebase.auth();
+  var db = firebase.firestore();
+  var storage = firebase.storage();
+
+  /* لا نستخدم localStorage — الجلسة من Firebase Auth + Firestore فقط */
+  var memoryUser = null;
+  var memoryAccounts = [];
+
+  function escapeHtml(s){
+    return String(s||"").replace(/[&<>"']/g, function(ch){
+      return ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[ch]);
+    });
+  }
+
+  function renderAvatar(user){
+    var box = document.getElementById("settingsAvatar");
+    var nameEl = document.getElementById("settingsUserName");
+    var emailEl = document.getElementById("settingsUserEmail");
+    if(!box || !nameEl || !emailEl) return;
+    if(!user){
+      nameEl.textContent = "Guest";
+      emailEl.textContent = "Not signed in";
+      box.innerHTML = '<span id="settingsAvatarLetter">?</span>';
+      return;
+    }
+    var name = user.name || (user.email ? String(user.email).split("@")[0] : "User");
+    var email = user.email || "";
+    var photo = user.photoURL || "";
+    nameEl.textContent = name;
+    emailEl.textContent = email || "Signed in";
+    if(photo){
+      box.innerHTML = '<img src="'+String(photo).replace(/"/g,"&quot;")+'" alt="avatar" onerror="this.parentNode.innerHTML=\'<span>'+escapeHtml((name.charAt(0)||"?").toUpperCase())+'</span>\'">';
+    } else {
+      box.innerHTML = '<span id="settingsAvatarLetter">'+escapeHtml((name.charAt(0)||"?").toUpperCase())+'</span>';
+    }
+  }
+
+  function saveUserToFirestore(uid, data){
+    if(!uid) return Promise.resolve();
+    return db.collection("users").doc(uid).set(Object.assign({}, data, {
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }), { merge: true });
+  }
+
+  function loadUserFromFirestore(uid){
+    return db.collection("users").doc(uid).get().then(function(snap){
+      if(snap.exists) return Object.assign({ id: uid, uid: uid }, snap.data());
+      return null;
+    });
+  }
+
+  function renderAccountsPanel(accounts, currentId){
+    var listEl = document.getElementById("accountsList");
+    if(!listEl) return;
+    listEl.innerHTML = "";
+    (accounts || []).forEach(function(acc){
+      var id = acc.uid || acc.id || "";
+      var name = acc.name || (acc.email ? String(acc.email).split("@")[0] : "User");
+      var email = acc.email || "";
+      var photo = acc.photoURL || "";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "account-option" + (id && id === currentId ? " active-acc" : "");
+      var av = photo ? '<img src="'+String(photo).replace(/"/g,"&quot;")+'" alt="">' : escapeHtml((name.charAt(0)||"?").toUpperCase());
+      btn.innerHTML = '<div class="mini-av">'+av+'</div><div class="opt-info"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(email)+'</small></div>';
+      btn.onclick = function(){
+        /* التبديل الكامل يتطلب تسجيل دخول جديد — نعرض الحساب ونوجّه لsignin إن لزم */
+        memoryUser = { uid: id, id: id, name: name, email: email, photoURL: photo };
+        renderAvatar(memoryUser);
+        document.getElementById("accountsPanel").classList.remove("show");
+      };
+      listEl.appendChild(btn);
+    });
+  }
+
+  function uploadAvatar(uid, file){
+    var ref = storage.ref().child("users/"+uid+"/avatar.jpg");
+    return ref.put(file).then(function(){ return ref.getDownloadURL(); });
+  }
+
+  /* ===== Gemalot AI settings (Firestore) ===== */
+  var gemalotDefaults = {
+    showGemalot: true,
+    newTab: true,
+    journeys: true,
+    context: true,
+    videoSummary: true,
+    suggestions: true,
+    preview: false
+  };
+
+  window.openGemalotAI = function(){
+    var el = document.getElementById("gemalotOverlay");
+    if(el) el.classList.add("show");
+    loadGemalotSettings();
+  };
+  window.closeGemalotAI = function(){
+    var el = document.getElementById("gemalotOverlay");
+    if(el) el.classList.remove("show");
+  };
+
+  function applyGemalotUI(data){
+    var map = {
+      showGemalot: "g_showGemalot",
+      newTab: "g_newTab",
+      journeys: "g_journeys",
+      context: "g_context",
+      videoSummary: "g_videoSummary",
+      suggestions: "g_suggestions",
+      preview: "g_preview"
+    };
+    Object.keys(map).forEach(function(k){
+      var input = document.getElementById(map[k]);
+      if(input) input.checked = data[k] !== false && data[k] !== undefined ? !!data[k] : !!gemalotDefaults[k];
+    });
+  }
+
+  function loadGemalotSettings(){
+    var user = auth.currentUser;
+    if(!user){
+      applyGemalotUI(gemalotDefaults);
+      return;
+    }
+    db.collection("users").doc(user.uid).collection("settings").doc("gemalot").get()
+      .then(function(snap){
+        applyGemalotUI(snap.exists ? Object.assign({}, gemalotDefaults, snap.data()) : gemalotDefaults);
+      })
+      .catch(function(){ applyGemalotUI(gemalotDefaults); });
+  }
+
+  window.saveGemalotSetting = function(key, value){
+    var user = auth.currentUser;
+    if(!user){
+      alert("سجّل الدخول لحفظ إعدادات Gemalot في Firestore");
+      return;
+    }
+    var data = {};
+    data[key] = value;
+    data.updatedAt = firebase.firestore.FieldValue.serverTimestamp();
+    db.collection("users").doc(user.uid).collection("settings").doc("gemalot")
+      .set(data, { merge: true })
+      .catch(function(err){ console.error(err); alert("فشل حفظ الإعداد"); });
+  };
+
+  function initAccountUI(){
+    var toggle = document.getElementById("accountsToggleBtn");
+    var panel = document.getElementById("accountsPanel");
+    var addBtn = document.getElementById("addAccountBtn");
+    var editBtn = document.getElementById("editPhotoBtn");
+    var fileInput = document.getElementById("photoFileInput");
+
+    renderAvatar(null);
+
+    if(toggle && panel){
+      toggle.onclick = function(){
+        panel.classList.toggle("show");
+        var cur = auth.currentUser;
+        var list = memoryAccounts.slice();
+        if(cur && !list.find(function(a){ return (a.uid||a.id) === cur.uid; })){
+          list.unshift(memoryUser || {
+            uid: cur.uid, id: cur.uid,
+            name: cur.displayName || (cur.email||"").split("@")[0] || "User",
+            email: cur.email || "",
+            photoURL: (memoryUser && memoryUser.photoURL) || cur.photoURL || ""
+          });
+        }
+        renderAccountsPanel(list, cur && cur.uid);
+      };
+    }
+    if(addBtn){
+      addBtn.onclick = function(){ window.location.href = "signin.html"; };
+    }
+    if(editBtn && fileInput){
+      editBtn.onclick = function(){
+        if(!auth.currentUser){ window.location.href = "signin.html"; return; }
+        fileInput.click();
+      };
+      fileInput.onchange = function(){
+        var file = fileInput.files && fileInput.files[0];
+        if(!file) return;
+        if(!file.type || file.type.indexOf("image/") !== 0){ alert("اختر صورة فقط"); return; }
+        if(file.size > 5*1024*1024){ alert("الصورة كبيرة (الحد 5MB)"); return; }
+        var user = auth.currentUser;
+        if(!user){ window.location.href = "signin.html"; return; }
+        editBtn.disabled = true; editBtn.textContent = "…";
+        uploadAvatar(user.uid, file).then(function(url){
+          var name = user.displayName || (user.email ? user.email.split("@")[0] : "User");
+          var email = user.email || "";
+          return saveUserToFirestore(user.uid, { name: name, email: email, photoURL: url })
+            .then(function(){
+              try { user.updateProfile({ photoURL: url }); } catch(e) {}
+              memoryUser = { uid: user.uid, id: user.uid, name: name, email: email, photoURL: url };
+              renderAvatar(memoryUser);
+            });
+        }).catch(function(err){
+          console.error(err);
+          alert("فشل رفع الصورة. فعّل قواعد Storage و Firestore.");
+        }).finally(function(){
+          editBtn.disabled = false; editBtn.textContent = "✏️"; fileInput.value = "";
+        });
+      };
+    }
+
+    auth.onAuthStateChanged(function(fbUser){
+      if(!fbUser){
+        memoryUser = null;
+        memoryAccounts = [];
+        renderAvatar(null);
+        return;
+      }
+      var base = {
+        uid: fbUser.uid, id: fbUser.uid,
+        name: fbUser.displayName || (fbUser.email ? fbUser.email.split("@")[0] : "User"),
+        email: fbUser.email || "",
+        photoURL: fbUser.photoURL || ""
+      };
+      loadUserFromFirestore(fbUser.uid).then(function(fsUser){
+        var profile = Object.assign({}, base, fsUser || {});
+        if(fsUser && fsUser.photoURL) profile.photoURL = fsUser.photoURL;
+        if(fsUser && fsUser.name) profile.name = fsUser.name;
+        memoryUser = profile;
+        memoryAccounts = [profile];
+        renderAvatar(profile);
+        return saveUserToFirestore(fbUser.uid, {
+          name: profile.name, email: profile.email, photoURL: profile.photoURL || ""
+        });
+      }).catch(function(err){
+        console.error(err);
+        memoryUser = base;
+        memoryAccounts = [base];
+        renderAvatar(base);
+      });
+    });
+  }
+
+  if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initAccountUI);
+  else initAccountUI();
+})();
 </script>
 
 </body>

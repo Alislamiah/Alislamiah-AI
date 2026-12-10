@@ -94,6 +94,7 @@ h1{font-size:24px;margin-bottom:6px}
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signInWithPopup, GithubAuthProvider } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
@@ -107,24 +108,58 @@ h1{font-size:24px;margin-bottom:6px}
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
+  const db = getFirestore(app);
   const githubProvider = new GithubAuthProvider();
 
   let tempData = null;
 
-  function getSavedPasswords() {
-    return JSON.parse(localStorage.getItem("alislamiah_saved_passwords") || "[]");
+  function deviceId(){ return "cloud"; }
+
+  /** حفظ الجلسة في Firestore + كاش محلي للواجهة فقط */
+  async function setCurrentUser(user) {
+    const payload = {
+      id: user.id || user.uid || "",
+      name: user.name || "",
+      email: user.email || "",
+      photoURL: user.photoURL || ""
+    };
+    const uid = payload.id;
+    if (!uid) return;
+
+    await setDoc(doc(db, "users", uid), {
+      name: payload.name,
+      email: payload.email,
+      photoURL: payload.photoURL || "",
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    // قائمة الحسابات على مستوى المستخدم في Firestore (بدون localStorage)
+    await setDoc(doc(db, "users", uid, "meta", "session"), {
+      lastLoginAt: serverTimestamp(),
+      name: payload.name,
+      email: payload.email,
+      photoURL: payload.photoURL || ""
+    }, { merge: true });
   }
 
-  function setCurrentUser(user) {
-    localStorage.setItem("alislamiah_current_user", JSON.stringify(user));
+  /** حفظ كلمة مرور في Firestore تحت المستخدم */
+  async function savePasswordToFirestore(uid, item) {
+    if (!uid) return;
+    const ref = doc(db, "users", uid, "vault", "passwords");
+    const snap = await getDoc(ref);
+    let items = [];
+    if (snap.exists() && Array.isArray(snap.data().items)) items = snap.data().items;
+    const exists = items.find(s => s.email === item.email && (s.site || "Alislamiah AI") === (item.site || "Alislamiah AI"));
+    if (!exists) {
+      items.push(item);
+      await setDoc(ref, { items, updatedAt: serverTimestamp() }, { merge: true });
+    }
   }
 
-  // 1. تسجيل الدخول بالبريد وكلمة المرور
   async function login() {
     const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
     const msg = document.getElementById("msg");
-
     msg.textContent = "";
     msg.className = "message";
 
@@ -137,14 +172,13 @@ h1{font-size:24px;margin-bottom:6px}
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
-
-      tempData = { 
+      tempData = {
         id: user.uid,
-        name: user.displayName || email.split('@')[0], 
-        email: user.email, 
-        password: password 
+        name: user.displayName || email.split("@")[0],
+        email: user.email,
+        password: password,
+        photoURL: user.photoURL || ""
       };
-
       document.getElementById("saveModal").classList.add("show");
     } catch (error) {
       msg.className = "message error";
@@ -156,23 +190,20 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  // 2. تسجيل الدخول بواسطة GitHub
   async function loginWithGitHub() {
     const msg = document.getElementById("msg");
     msg.textContent = "";
     msg.className = "message";
-
     try {
       const result = await signInWithPopup(auth, githubProvider);
       const user = result.user;
-
-      tempData = { 
+      tempData = {
         id: user.uid,
-        name: user.displayName || user.email?.split('@')[0] || "مستخدم GitHub", 
-        email: user.email || "حساب GitHub", 
-        password: "تسجيل عبر GitHub" 
+        name: user.displayName || (user.email ? user.email.split("@")[0] : "مستخدم GitHub"),
+        email: user.email || "حساب GitHub",
+        password: "تسجيل عبر GitHub",
+        photoURL: user.photoURL || ""
       };
-
       document.getElementById("saveModal").classList.add("show");
     } catch (error) {
       msg.className = "message error";
@@ -184,47 +215,59 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  // عند النقر على "نعم، احفظها" -> الحفظ والتحويل المباشر لـ saved.passwords.html
-  function saveYes() {
+  async function saveYes() {
     if (!tempData) return;
-
-    setCurrentUser({ id: tempData.id, name: tempData.name, email: tempData.email });
-
-    const saved = getSavedPasswords();
-    const exists = saved.find(s => s.email === tempData.email);
-
-    if (!exists) {
-      saved.push({
+    try {
+      await setCurrentUser({
+        id: tempData.id,
+        name: tempData.name,
+        email: tempData.email,
+        photoURL: tempData.photoURL || ""
+      });
+      await savePasswordToFirestore(tempData.id, {
         name: tempData.name,
         email: tempData.email,
         password: tempData.password,
+        site: "Alislamiah AI",
         savedAt: new Date().toISOString()
       });
-      localStorage.setItem("alislamiah_saved_passwords", JSON.stringify(saved));
+    } catch (e) {
+      console.error(e);
     }
-
     document.getElementById("saveModal").classList.remove("show");
-    window.location.href = "saved.passwords.html"; 
+    window.location.href = "saved.passwords.html";
   }
 
-  // عند النقر على "لا" -> التحويل للرئيسية index.html
-  function saveNo() {
+  async function saveNo() {
     if (!tempData) return;
-
-    setCurrentUser({ id: tempData.id, name: tempData.name, email: tempData.email });
-
+    try {
+      await setCurrentUser({
+        id: tempData.id,
+        name: tempData.name,
+        email: tempData.email,
+        photoURL: tempData.photoURL || ""
+      });
+    } catch (e) {
+      console.error(e);
+    }
     document.getElementById("saveModal").classList.remove("show");
-    window.location.href = "index.html"; 
+    window.location.href = "index.html";
   }
 
-  // ربط الأحداث والأزرار
-  document.getElementById("loginBtn").addEventListener("click", login);
-  document.getElementById("githubBtn").addEventListener("click", loginWithGitHub);
-  document.getElementById("saveYesBtn").addEventListener("click", saveYes);
-  document.getElementById("saveNoBtn").addEventListener("click", saveNo);
-  document.getElementById("password").addEventListener("keypress", function(e) {
-    if (e.key === "Enter") login();
-  });
+  window.login = login;
+  window.loginWithGitHub = loginWithGitHub;
+  window.saveYes = saveYes;
+  window.saveNo = saveNo;
+
+  const loginBtn = document.getElementById("loginBtn");
+  const githubBtn = document.getElementById("githubBtn");
+  const saveYesBtn = document.getElementById("saveYesBtn");
+  const saveNoBtn = document.getElementById("saveNoBtn");
+  if (loginBtn) loginBtn.addEventListener("click", login);
+  if (githubBtn) githubBtn.addEventListener("click", loginWithGitHub);
+  if (saveYesBtn) saveYesBtn.addEventListener("click", saveYes);
+  if (saveNoBtn) saveNoBtn.addEventListener("click", saveNo);
 </script>
+
 </body>
 </html>
