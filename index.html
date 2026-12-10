@@ -1,28 +1,19 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
-
+<html lang="en">
 <head>
-
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#08142b">
-<link rel="search" type="application/opensearchdescription+xml" href="opensearch.xml" title="Alislamiah AI">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071426">
+<title>Alislamiah Browser</title>
+<link rel="icon" href="icon.png">
+<style>html,body{margin:0;background:#071426;color:#fff}</style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ===== OFF : الكود العادي السابق (كما بعثته، مع إعلاناته وأخباره وطقسه ومبارياته) ===== -->
+<template id="tpl-normal">
 <link rel="stylesheet" href="style.css">
-
-<title>Alislamiah-AI Browser</title>
-<script>
-    // تطبيق وضع سطح المكتب تلقائياً إذا كان مفَعّلاً في الإعدادات
-    if (localStorage.getItem("desktopSite") === "true") {
-        let viewportMeta = document.querySelector('meta[name="viewport"]');
-        if (!viewportMeta) {
-            viewportMeta = document.createElement('meta');
-            viewportMeta.name = 'viewport';
-            document.head.appendChild(viewportMeta);
-        }
-        viewportMeta.content = 'width=1024';
-    }
-</script>
-
 <style>
 /* =====================================================
    RESET
@@ -823,9 +814,6 @@ body{
 
 </style>
 
-</head>
-
-<body>
 
 <!-- =====================================================
      MAIN APP (القسم الرئيسي)
@@ -2755,5 +2743,244 @@ function closeApps(e) {
             </div>
         </div>
     </div>
+
+</template>
+
+<!-- ===== ON : الكود الآخر (المكتبي) مع نفس الإعلانات والأخبار والطقس والمباريات ===== -->
+<template id="tpl-desktop">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+:root{--blue:#1688f8;--dark:#071426;--panel:#171e2c}
+body{min-height:100vh;background:#071426;color:white;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 10% 10%,#087bff66,transparent 45%),radial-gradient(ellipse at 90% 85%,#2545a955,transparent 45%),linear-gradient(140deg,#041329,#0b2b50,#061329)}
+body[data-bg="1"]:before{background:radial-gradient(ellipse at 80% 10%,#008bff66,transparent 45%),radial-gradient(ellipse at 10% 90%,#164bb866,transparent 45%),linear-gradient(140deg,#06152b,#103c65,#071329)}
+body[data-bg="2"]:before{background:radial-gradient(ellipse at 50% 0%,#176cff77,transparent 45%),radial-gradient(ellipse at 0% 100%,#00a9c455,transparent 45%),linear-gradient(140deg,#061426,#142b50,#071329)}
+body[data-bg="3"]:before{background:radial-gradient(ellipse at 0% 30%,#006be477,transparent 45%),radial-gradient(ellipse at 100% 90%,#4545b855,transparent 45%),linear-gradient(140deg,#061329,#10294b,#071426)}
+button{cursor:pointer;color:inherit}
+.topbar{height:59px;display:flex;align-items:center;padding:0 15px;background:#061326bd;border-bottom:1px solid #ffffff16;backdrop-filter:blur(18px);gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand img{width:34px;height:34px;object-fit:contain;border-radius:10px}
+.top-actions{margin-left:auto;display:flex;gap:8px}
+.circle{width:37px;height:37px;border:1px solid #ffffff20;background:#ffffff0c;border-radius:12px;font-size:19px}
+.tabs{display:flex;align-items:center;padding:9px 13px 4px}
+.tab{background:#132b48;border:1px solid #ffffff18;border-radius:11px 11px 4px 4px;padding:10px 14px;font-size:12px;color:#eaf4ff}
+.toolbar{display:flex;align-items:center;gap:7px;padding:12px;background:#07182c77;border-bottom:1px solid #ffffff12}
+.navbtn{width:34px;height:40px;flex-shrink:0;border:0;background:#ffffff0c;border-radius:11px;font-size:19px}
+.addressbar{display:flex;align-items:center;gap:8px;flex:1;min-width:0;height:43px;background:#f0f5fc;border:2px solid #3288d8;border-radius:13px;padding:0 10px}
+.addressbar span{color:#52708e}
+#address{min-width:0;flex:1;border:0;outline:0;background:transparent;color:#142b44;font-size:14px;caret-color:transparent}
+#address::placeholder{color:#758ba5}
+.address-key{border:0;background:#dceafa;color:#174b79;width:31px;height:31px;border-radius:9px;font-size:17px}
+.action{height:40px;padding:0 11px;border:0;border-radius:11px;background:linear-gradient(135deg,#1685ff,#0754c7);font-size:12px;font-weight:700;white-space:nowrap}
+.action.gem{background:linear-gradient(135deg,#254c9b,#087bdc)}
+.home{max-width:760px;margin:auto;padding:65px 20px 40px;text-align:center}
+.logo{width:78px;height:78px;object-fit:contain;padding:10px;border-radius:23px;background:#ffffff12;border:1px solid #ffffff25;box-shadow:0 15px 40px #001a45aa}
+.home h1{font-size:31px;margin-top:18px;letter-spacing:-.7px}
+.home h1 span{color:#58b5ff}
+.home p{color:#a8c3e4;font-size:14px;margin-top:9px}
+.home-search{max-width:620px;margin:28px auto;display:flex;gap:8px;padding:8px;background:#f0f5fc;border:1px solid #5aa6eb;border-radius:16px}
+.home-search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#142b44;padding:0 10px;font-size:14px;caret-color:transparent}
+.home-search button{background:#087bd7;border:0;border-radius:11px;padding:0 17px;font-weight:bold}
+.shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:450px;margin:35px auto}
+.shortcut{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:9px;color:#dceaff;font-size:12px}
+.shortcut .bubble{width:53px;height:53px;border-radius:17px;display:grid;place-items:center;background:#132c4b;border:1px solid #ffffff20;font-size:22px}
+.bubble img{width:29px;height:29px;object-fit:contain}
+.feature{text-align:left;padding:21px;border-radius:19px;background:linear-gradient(120deg,#0d3970cc,#071b36dd);border:1px solid #69aaff35;margin-top:35px}
+.feature h3{font-size:17px;margin-bottom:9px}
+.feature p{line-height:1.7;color:#b4cbea}
+.feature button{margin-top:15px;padding:10px 16px;border:0;border-radius:10px;background:#147de3;font-weight:bold}
+.footer{color:#7188a5;font-size:11px;margin-top:35px}
+/* --- ADS : hidden in mobile, shown only in Desktop mode --- */
+.ad-slot{display:none;margin:22px auto;max-width:760px;text-align:center}
+.ad-slot .ad-box{min-height:90px;border:1px dashed #ffffff30;border-radius:14px;display:grid;place-items:center;color:#8aa3c2;font-size:12px;background:#ffffff08;padding:10px}
+/* --- DESKTOP MODE : applied only when Settings > Desktop site is ON --- */
+body.desktop .home{max-width:1100px;padding-top:45px}
+body.desktop .home-search{max-width:760px}
+body.desktop .shortcuts{grid-template-columns:repeat(8,1fr);max-width:900px}
+body.desktop .desktop-row{display:grid;grid-template-columns:1fr 320px;gap:18px;align-items:start;text-align:left}
+body.desktop .desktop-row .feature{margin-top:0}
+body.desktop .ad-slot{display:block}
+body.desktop .mobile-only{display:none}
+body:not(.desktop) #desktopSlot{display:none}
+body.desktop .ad-slot.sidebar{margin:0;max-width:none}
+body.desktop .ad-slot.sidebar .ad-box{min-height:250px}
+.desktop-badge{display:none;margin:10px auto 0;max-width:760px;background:#0d3970;border:1px solid #69aaff55;border-radius:10px;padding:8px 12px;font-size:12px;color:#cfe6ff}
+body.desktop .desktop-badge{display:block}
+#boardShade{position:fixed;inset:0;z-index:100;background:#020914a8;display:none;align-items:flex-end;justify-content:center}
+#boardShade.show{display:flex}
+.board{width:100%;max-width:600px;max-height:91vh;overflow-y:auto;background:#171e2c;padding:12px;border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0009;animation:boardIn .2s ease-out}
+@keyframes boardIn{from{transform:translateY(40px);opacity:.7}to{transform:translateY(0);opacity:1}}
+.board-head{display:flex;align-items:center;justify-content:space-between;padding:0 3px 7px}
+.board-head span{font-size:10px;color:#76849a}
+.board-close{width:29px;height:29px;border:0;border-radius:9px;background:#29364b;color:white;font-size:19px}
+.board .toolbar{display:flex;align-items:center;justify-content:space-around;gap:5px;padding:5px 0 13px;border-bottom:1px solid #ffffff17;background:transparent}
+.tool{width:62px;height:53px;border:0;background:transparent;color:#cbd4e5;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px}
+.tool:active,.tool.active{background:#29364b;color:#65b8ff}
+.tool img{width:25px;height:25px;object-fit:contain}
+.more-icon{font-size:24px;letter-spacing:2px}
+.panel{display:none;padding:14px;background:#202b3d;border-radius:15px;margin:12px 0}
+.panel.show{display:block}
+.panel h3{font-size:15px;margin-bottom:12px}
+.services{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.service{background:#29364b;border:1px solid #ffffff0b;border-radius:13px;padding:13px 8px;color:white;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:12px;min-height:65px}
+.service img{width:30px;height:30px;object-fit:contain}
+.service .emoji{font-size:25px}
+.languages{display:flex;flex-wrap:wrap;gap:8px}
+.lang{background:#29364b;border:1px solid #ffffff20;padding:9px 13px;border-radius:9px;color:white}
+.lang.selected{background:#087bd0;border-color:#087bd0}
+.output{margin:12px 0}
+.output textarea{width:100%;height:65px;resize:none;border:1px solid #34435a;outline:none;background:#111a29;color:white;border-radius:12px;padding:12px;font-size:17px;caret-color:transparent}
+.keyboard{margin-top:12px}
+.row{display:flex;justify-content:center;gap:5px;margin-bottom:8px}
+.key{flex:1;height:49px;max-width:65px;background:#303b4e;border:0;border-radius:7px;color:white;font-size:19px;box-shadow:0 2px 0 #111a29}
+.key:active{background:#087bd0;transform:translateY(1px)}
+.key.special{background:#45536a;font-size:14px}
+.key.shift-on{background:#087bd0;color:white}
+.key.blue{background:#087bd0}
+.key.space{max-width:none;flex:5;font-size:14px}
+.key.wide{max-width:none;flex:1.5}
+.board-footer{text-align:center;font-size:10px;color:#76849a;padding:12px 0 3px}
+@media(min-width:650px){#boardShade{align-items:flex-end}.board{border-radius:20px;margin-bottom:15px}}
+@media(max-width:520px){.toolbar{gap:5px;padding:9px 7px}.navbtn{width:29px}.action{padding:0 8px;font-size:10px}.addressbar{padding:0 6px;gap:5px}.home{padding-top:45px}.shortcuts{grid-template-columns:repeat(4,1fr);gap:7px}.shortcut{font-size:10px}.bubble{width:46px!important;height:46px!important}body.desktop .shortcuts{grid-template-columns:repeat(4,1fr)}body.desktop .desktop-row{grid-template-columns:1fr}}
+.feed{margin-top:30px;display:grid;gap:16px;text-align:left}
+.card{background:linear-gradient(120deg,#0d3970cc,#071b36dd);border:1px solid #69aaff35;border-radius:19px;padding:18px}
+.card h3{font-size:16px;margin-bottom:10px}
+.card p,.card small{color:#b4cbea;line-height:1.6;font-size:13px}
+.weather-top{display:flex;align-items:center;gap:14px}
+.weather-temp{font-size:36px;font-weight:800}
+.weather-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.weather-grid div{background:#ffffff0c;border:1px solid #ffffff15;border-radius:12px;padding:10px;text-align:center;font-size:12px}
+.weather-grid b{display:block;font-size:15px;margin-top:4px}
+.match{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #ffffff12;font-size:13px}
+.match:last-child{border-bottom:0}
+.match .vs{font-weight:700}
+.match .score{background:#087bd0;border-radius:8px;padding:4px 9px;font-weight:700;font-size:12px;white-space:nowrap}
+.news-item{display:block;color:#dceaff;text-decoration:none;padding:11px 0;border-bottom:1px solid #ffffff12}
+.news-item:last-child{border-bottom:0}
+.news-item b{display:block;font-size:14px;line-height:1.5}
+.news-item small{color:#8aa3c2}
+.ad-slot.feed-ad{display:block}
+body.desktop .feed{grid-template-columns:1fr 320px}
+body.desktop .feed .wide{grid-column:1}
+body.desktop .feed .side{grid-column:2;grid-row:1 / span 3}
+@media(max-width:520px){.weather-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+<div class="desktop-badge">🖥️ Desktop site is ON — <a href="Settings.html" style="color:#fff">Change in Settings</a></div>
+
+<header class="topbar"><div class="brand"><img src="icon.png" alt="Alislamiah"><span>Alislamiah Browser</span></div><div class="top-actions"><button class="circle" onclick="newTab()">＋</button><button class="circle" onclick="location.href='Settings.html'">⚙</button></div></header>
+<div class="tabs"><div class="tab">🌐 &nbsp; New tab</div></div>
+<div class="toolbar"><button class="navbtn" onclick="history.back()">‹</button><button class="navbtn" onclick="history.forward()">›</button><button class="navbtn" onclick="location.reload()">↻</button><div class="addressbar"><span>⌕</span><input id="address" type="text" readonly placeholder="Search or enter address" onclick="openBoard('address')"><button class="address-key" onclick="openBoard('address')">⌨</button></div><button class="action" onclick="runSearch('address')">Search</button><button class="action gem" id="askButton" onclick="askGemalot('address')">✦ Ask Gemalot</button></div>
+
+
+<main class="home">
+<img src="icon.png" class="logo" alt="Alislamiah"><h1>Alislamiah <span>Browser</span></h1><p>Explore the web with Alislamiah</p>
+<div class="home-search"><input id="homeQuery" readonly placeholder="Search the web..." onclick="openBoard('homeQuery')"><button onclick="runSearch('homeQuery')">Search</button></div>
+<div class="shortcuts">
+<button class="shortcut" onclick="go('https://mohamedmadoui5195.github.io/Alislamiah-_net/')"><span class="bubble"><img src="icon.jpg"></span>Alislamiah</button>
+<button class="shortcut" onclick="go('https://alislamiah.github.io/Alislamiah-AI/')"><span class="bubble"><img src="https://alislamiah.github.io/Alislamiah-AI/Alislamiah-AI.png"></span>Alislamiah AI</button>
+<button class="shortcut" onclick="go('https://alislamiah.github.io/Gemalot/')"><span class="bubble"><img src="https://alislamiah.github.io/Alislamiah-AI/Gemalot.png"></span>Gemalot</button>
+<button class="shortcut" onclick="go('https://www.bing.com/')"><span class="bubble">ⓑ</span>Bing</button>
+</div>
+<div class="feature mobile-only"><h3>✦ Ask Gemalot</h3><p>Your intelligent companion from Alislamiah. Ask questions and continue your work with Gemalot.</p><button onclick="askGemalot('homeQuery')">Ask Gemalot →</button></div>
+<div class="feed">
+<div class="card wide" id="weatherCard"><h3>🌤️ Weather — Algiers</h3><div class="weather-top"><div class="weather-temp" id="wTemp">--°</div><div><b id="wCond">Loading…</b><br><small id="wCity">Algiers, Algeria</small></div></div><div class="weather-grid"><div>Feels like<b id="wFeels">--</b></div><div>Wind<b id="wWind">--</b></div><div>Humidity<b id="wHum">--</b></div></div></div>
+<div class="card side" id="matchesCard"><h3>⚽ Matches</h3><div id="matchesList"><p>Loading matches…</p></div><p><small>Live scores — tap a match to open details</small></p></div>
+<div class="card wide"><h3>📰 News</h3><div id="newsList"><p>Loading news…</p></div></div>
+<div class="card wide ad-slot feed-ad"><h3>📢 Advertisement</h3><div class="ad-box">Advertisement<!-- ضع كود الإعلان هنا --></div></div>
+</div>
+<div class="footer">Alislamiah Browser · All rights reserved</div>
+</main>
+<div id="boardShade" onclick="shadeClose(event)"><div class="board"><div class="board-head"><span>GEMALOT BOARD</span><button class="board-close" onclick="closeBoard()">×</button></div><div class="toolbar"><button class="tool" onclick="togglePanel('languages')"><span style="font-size:22px">🌐</span>Languages</button><button class="tool" onclick="togglePanel('emoji')"><span style="font-size:23px">😊</span>Emoji</button><button class="tool" onclick="openGemalot()"><img src="https://Alislamiah.github.io/Alislamiah-AI/Gemalot.png" alt="Gemalot">Gemalot</button><button class="tool" onclick="togglePanel('more')"><span class="more-icon">•••</span>More</button></div><div class="panel" id="more"><h3>More Services</h3><div class="services"><a class="service" href="https://Alislamiah.github.io/Alislamiah-services/"><img src="https://Alislamiah.github.io/Alislamiah-AI/Alislamiah.png"><span>Alislamiah Services</span></a><a class="service" href="https://Alislamiah.github.io/Alislamiah-AI/"><img src="https://Alislamiah.github.io/Alislamiah-AI/Alislamiah-AI.png"><span>Alislamiah AI Browser</span></a><a class="service" href="https://Alislamiah.github.io/Alislamiah-AI/saved.passwords"><span class="emoji">🔑</span><span>Alislamiah Password Manager</span></a></div></div><div class="panel" id="languages"><h3>Choose Languages</h3><div class="languages"><button class="lang selected" onclick="setLang(this,'en','English')">English</button><button class="lang" onclick="setLang(this,'ar','العربية')">العربية</button><button class="lang" onclick="setLang(this,'fr','Français')">Français</button><button class="lang" onclick="setLang(this,'es','Español')">Español</button><button class="lang" onclick="setLang(this,'de','Deutsch')">Deutsch</button><button class="lang" onclick="setLang(this,'tr','Türkçe')">Türkçe</button></div></div><div class="panel" id="emoji"><h3>Emoji</h3><div class="languages"><button class="lang" onclick="insert('😊')">😊</button><button class="lang" onclick="insert('❤️')">❤️</button><button class="lang" onclick="insert('😂')">😂</button><button class="lang" onclick="insert('🔥')">🔥</button><button class="lang" onclick="insert('👍')">👍</button><button class="lang" onclick="insert('😍')">😍</button><button class="lang" onclick="insert('✨')">✨</button><button class="lang" onclick="insert('🌹')">🌹</button></div></div><div class="output"><textarea id="output" placeholder="Start typing..." readonly></textarea></div><div class="keyboard" id="keyboard"><div class="row" id="row1"></div><div class="row" id="row2"></div><div class="row" id="row3"></div><div class="row"><button class="key special wide" id="symBtn" onclick="switchSymbols()">?123</button><button class="key special" onclick="insert(',')">,</button><button class="key space" id="spaceBtn" onclick="insert(' ')">English</button><button class="key special" onclick="insert('.')">.</button><button class="key blue wide" onclick="submitBoard()">↵</button></div></div><div class="board-footer">Gemalot Board · Gelodoors 1 System IME</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+document.body.dataset.bg=String(Math.floor(Math.random()*4));
+
+const firebaseConfig={apiKey:"AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",authDomain:"alislamiah-ai-34202.firebaseapp.com",projectId:"alislamiah-ai-34202",storageBucket:"alislamiah-ai-34202.firebasestorage.app",messagingSenderId:"683051452829",appId:"1:683051452829:web:e96e40422c7f31e563c774",measurementId:"G-LFQLND010S"};
+const gemalotDefaults={showGemalot:true,newTab:true,journeys:true,context:true,videoSummary:true,suggestions:true,preview:false};
+let gemalotSettings={...gemalotDefaults};
+try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore();auth.onAuthStateChanged(user=>{if(!user){applySettings(gemalotDefaults);return;}db.collection("users").doc(user.uid).collection("settings").doc("gemalot").get().then(snap=>{applySettings(snap.exists?{...gemalotDefaults,...snap.data()}:gemalotDefaults);}).catch(()=>applySettings(gemalotDefaults));});}catch(e){applySettings(gemalotDefaults);}
+function applySettings(data){gemalotSettings={...gemalotDefaults,...data};const visible=gemalotSettings.showGemalot!==false;document.getElementById("askButton").style.display=visible?"":"none";}
+let activeInputId="address";let currentLang="en";let symbols=false;let shiftActive=false;
+const output=document.getElementById("output");
+const layouts={en:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"]],ar:[["ض","ص","ث","ق","ف","غ","ع","ه","خ","ح"],["ش","س","ي","ب","ل","ا","ت","ن","م"],["⇧","ئ","ء","ؤ","ر","ى","ة","و","⌫"]],ar_shift:[["َ","ً","ُ","ٌ","لإ","إ","‘","÷","×","؛"],["ِ","ٍ","]","[","لأ","أ","ـ","،","/"],["⇧","~","ْ","}","{","لآ","آ","’","⌫"]],fr:[["a","z","e","r","t","y","u","i","o","p"],["q","s","d","f","g","h","j","k","l","m"],["⇧","w","x","c","v","b","n","é","è","⌫"]],es:[["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","ñ"],["⇧","z","x","c","v","b","n","m","⌫"]],de:[["q","w","e","r","t","z","u","i","o","p","ü"],["a","s","d","f","g","h","j","k","l","ö","ä"],["⇧","y","x","c","v","b","n","m","ß","⌫"]],tr:[["q","w","e","r","t","y","u","ı","o","p","ğ","ü"],["a","s","d","f","g","h","j","k","l","ş","i"],["⇧","z","x","c","v","b","n","m","ö","ç","⌫"]]};
+const symbolLayout=[["1","2","3","4","5","6","7","8","9","0"],["@","#","$","%","&","-","+","(",")"],["=","*","\"","'",";",":","/","⌫"]];
+function openBoard(id){activeInputId=id;syncOutput();document.getElementById("boardShade").classList.add("show");document.querySelectorAll(".panel").forEach(p=>p.classList.remove("show"));renderKeyboard();}
+function closeBoard(){document.getElementById("boardShade").classList.remove("show");}
+function shadeClose(e){if(e.target.id==="boardShade")closeBoard();}
+function activeTarget(){return document.getElementById(activeInputId);}
+function syncOutput(){const target=activeTarget();output.value=target?target.value:"";output.dir=currentLang==="ar"?"rtl":"ltr";}
+function insert(value){const target=activeTarget();if(!target)return;target.value+=value;syncOutput();}
+function backspace(){const target=activeTarget();if(!target)return;target.value=target.value.slice(0,-1);syncOutput();}
+function toggleShift(){shiftActive=!shiftActive;renderKeyboard();}
+function togglePanel(id){document.querySelectorAll(".panel").forEach(p=>{if(p.id!==id)p.classList.remove("show");});document.getElementById(id).classList.toggle("show");}
+function setLang(btn,lang,label){currentLang=lang;shiftActive=false;symbols=false;output.dir=lang==="ar"?"rtl":"ltr";document.getElementById("spaceBtn").textContent=label;document.getElementById("symBtn").textContent="?123";document.querySelectorAll("#languages .lang").forEach(b=>b.classList.remove("selected"));btn.classList.add("selected");renderKeyboard();}
+function switchSymbols(){symbols=!symbols;document.getElementById("symBtn").textContent=symbols?"ABC":"?123";renderKeyboard();}
+function renderKeyboard(){let rows;if(symbols)rows=symbolLayout;else if(currentLang==="ar"&&shiftActive)rows=layouts.ar_shift;else rows=layouts[currentLang]||layouts.en;["row1","row2","row3"].forEach((id,index)=>{const row=document.getElementById(id);row.innerHTML="";rows[index].forEach(char=>{const btn=document.createElement("button");btn.className="key";const display=(shiftActive&&!symbols&&currentLang!=="ar"&&char!=="⇧"&&char!=="⌫")?char.toUpperCase():char;btn.textContent=display;if(char==="⌫"){btn.classList.add("special");btn.onclick=backspace;}else if(char==="⇧"){btn.classList.add("special");if(shiftActive)btn.classList.add("shift-on");btn.onclick=toggleShift;}else{btn.onclick=()=>{insert(display);if(shiftActive){shiftActive=false;renderKeyboard();}};}row.appendChild(btn);});});}
+function submitBoard(){const id=activeInputId;closeBoard();runSearch(id);}
+function getEngine(){return localStorage.getItem("searchEngine")||"Alislamiah AI";}
+function searchURL(value){value=value.trim();if(!value)return "";if(/^https?:\/\//i.test(value))return value;if(/^[\w-]+\.[a-z]{2,}([/:?#].*)?$/i.test(value)&&!value.includes(" "))return "https://"+value;const q=encodeURIComponent(value);const engine=getEngine();if(engine==="Google")return "https://www.google.com/search?q="+q;if(engine==="Microsoft Bing")return "https://www.bing.com/search?q="+q;if(engine==="Alislamiah")return "https://mohamedmadoui5195.github.io/Alislamiah-_net/search.html?q="+q;return "https://alislamiah.github.io/Alislamiah-AI/results.html?q="+q;}
+function runSearch(id){const target=document.getElementById(id);if(!target)return;const value=target.value.trim();if(!value)return;const url=searchURL(value);if(url)location.href=url;}
+function askGemalot(id){const target=document.getElementById(id);if(!target)return;const question=target.value.trim();if(!gemalotSettings.showGemalot)return;if(question){location.href="https://alislamiah.github.io/Gemalot/?q="+encodeURIComponent(question);}else{location.href="https://alislamiah.github.io/Gemalot/";}}
+function openGemalot(){location.href="https://alislamiah.github.io/Gemalot/";}
+function go(url){location.href=url;}
+function newTab(){if(gemalotSettings.newTab){location.href="https://alislamiah.github.io/Gemalot/";}else{location.reload();}}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){closeBoard();}});
+renderKeyboard();
+
+/* ===== SHARED FEED: weather + matches + news (works in mobile AND desktop) ===== */
+async function loadWeather(){
+  try{
+    const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=36.75&longitude=3.06&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&timezone=auto");
+    const d=await r.json(); const c=d.current;
+    const names={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",61:"Rain",71:"Snow",80:"Rain showers",95:"Thunderstorm"};
+    document.getElementById("wTemp").textContent=Math.round(c.temperature_2m)+"°";
+    document.getElementById("wCond").textContent=names[c.weather_code]||"Weather";
+    document.getElementById("wFeels").textContent=Math.round(c.apparent_temperature)+"°";
+    document.getElementById("wWind").textContent=Math.round(c.wind_speed_10m)+" km/h";
+    document.getElementById("wHum").textContent=c.relative_humidity_2m+"%";
+  }catch(e){ document.getElementById("wCond").textContent="Weather unavailable — check connection"; }
+}
+async function loadMatches(){
+  const el=document.getElementById("matchesList");
+  try{
+    const r=await fetch("https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4328");
+    const d=await r.json(); const ev=(d.events||[]).slice(0,5);
+    if(!ev.length) throw new Error("empty");
+    el.innerHTML=ev.map(m=>'<div class="match"><span class="vs">'+(m.strHomeTeam||"")+" vs "+(m.strAwayTeam||"")+'</span><span class="score">'+(m.dateEvent||"")+'</span></div>').join("");
+  }catch(e){
+    el.innerHTML='<div class="match"><span class="vs">Check live scores</span><a class="score" href="https://www.livescore.com/" style="color:#fff;text-decoration:none">Open →</a></div>';
+  }
+}
+async function loadNews(){
+  const el=document.getElementById("newsList");
+  try{
+    const r=await fetch("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=5");
+    const d=await r.json();
+    el.innerHTML=d.hits.map(h=>'<a class="news-item" href="'+(h.url||("https://news.ycombinator.com/item?id="+h.objectID))+'"><b>'+h.title+'</b><small>'+(h.points||0)+' points · '+(h.num_comments||0)+' comments</small></a>').join("");
+  }catch(e){ el.innerHTML="<p>News unavailable — check connection.</p>"; }
+}
+loadWeather(); loadMatches(); loadNews();
+</script>
+
+</template>
+
+<script>
+// بوابة واحدة، نفس مفتاح Settings.html : localStorage "desktopSite" = "true" / "false"
+// مفعل -> ينسخ قالب الديسكتوب فقط | غير مفعل -> ينسخ القالب العادي فقط
+// القالب الآخر يبقى داخل <template> ولا يظهر ولا يتعارض في الـ IDs أو الـ CSS
+(function(){
+  var isDesktop = false;
+  try{ isDesktop = localStorage.getItem("desktopSite") === "true"; }catch(e){}
+  var tpl = document.getElementById(isDesktop ? "tpl-desktop" : "tpl-normal");
+  var app = document.getElementById("app");
+  if(isDesktop) document.body.classList.add("desktop");
+  else document.body.classList.add("normal");
+  if(tpl && app) app.appendChild(tpl.content.cloneNode(true));
+  // إذا تغير الإعداد في تبويب آخر، حدّث الصفحة
+  window.addEventListener("storage", function(e){ if(e.key==="desktopSite") location.reload(); });
+})();
+</script>
 </body>
 </html>
