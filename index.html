@@ -6,7 +6,16 @@
 <meta name="theme-color" content="#071426">
 <title>Alislamiah Browser</title>
 <link rel="icon" href="icon.png">
-<style>html,body{margin:0;background:#071426;color:#fff}</style>
+<style>html,body{margin:0;background:#071426;color:#fff}
+#app{width:100%}
+/* ===== DESKTOP = عرض البي سي، ليس عرض الهاتف ===== */
+body.desktop #app{width:100%;max-width:none}
+body.desktop #app .home{max-width:1200px!important;width:100%;padding-left:32px;padding-right:32px}
+body.desktop #app .home-search{max-width:820px!important}
+body.desktop #app .shortcuts{grid-template-columns:repeat(8,1fr)!important;max-width:980px!important}
+body.desktop #app .feed{grid-template-columns:1fr 340px!important}
+body.desktop #app .topbar,body.desktop #app .toolbar{max-width:none;width:100%}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -2971,8 +2980,26 @@ loadWeather(); loadMatches(); loadNews();
 // مفعل -> ينسخ قالب الديسكتوب فقط | غير مفعل -> ينسخ القالب العادي فقط
 // القالب الآخر يبقى داخل <template> ولا يظهر ولا يتعارض في الـ IDs أو الـ CSS
 (function(){
+  // ===== كشف الديسكتوب من أي مصدر، ليس من Settings فقط =====
+  // 1) من Settings.html : localStorage desktopSite = "true"
+  // 2) من إعدادات المتصفح نفسه (Desktop site في Chrome / أي متصفح):
+  //    المتصفح لما تفعّل فيه Desktop site يبعث User-Agent تاع البي سي (بدون Mobile)
+  //    ويكبر عرض النافذة / الشاشة، والصفحة تنعاد تحميلها بهذا الـ UA الجديد
+  // 3) جهاز بي سي حقيقي : عرض الشاشة كبير
+  var ua = navigator.userAgent || "";
+  var isBrowserDesktop =
+    !/Mobile|Android.*Mobile|iPhone|iPad/i.test(ua) ||   // UA تاع البي سي، لا يحتوي Mobile
+    (window.innerWidth && window.innerWidth >= 1024) ||    // عرض النافذة تاع البي سي
+    (window.screen && window.screen.width >= 1024);        // عرض الشاشة تاع البي سي
   var isDesktop = false;
   try{ isDesktop = localStorage.getItem("desktopSite") === "true"; }catch(e){}
+  // أي واحد منهم يكفي : Settings أو إعدادات المتصفح أو جهاز بي سي
+  isDesktop = isDesktop || isBrowserDesktop;
+  // ديسكتوب = عرض البي سي : غيّر viewport قبل رسم القالب، وإلا يبقى عرض الهاتف
+  if(isDesktop){
+    var vp = document.querySelector('meta[name="viewport"]');
+    if(vp) vp.setAttribute("content", "width=1024, initial-scale=1, maximum-scale=1, user-scalable=no");
+  }
   var tpl = document.getElementById(isDesktop ? "tpl-desktop" : "tpl-normal");
   var app = document.getElementById("app");
   if(isDesktop) document.body.classList.add("desktop");
@@ -2980,6 +3007,8 @@ loadWeather(); loadMatches(); loadNews();
   if(tpl && app) app.appendChild(tpl.content.cloneNode(true));
   // إذا تغير الإعداد في تبويب آخر، حدّث الصفحة
   window.addEventListener("storage", function(e){ if(e.key==="desktopSite") location.reload(); });
+  // إذا كان الديسكتوب مفعّلا من المتصفح، سجّله حتى تظهر خانة Settings مفعّلة أيضا
+  try{ if(isBrowserDesktop && localStorage.getItem("desktopSite") !== "true") localStorage.setItem("desktopSite", "true"); }catch(e){}
 })();
 </script>
 </body>
