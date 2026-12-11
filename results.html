@@ -3,6 +3,48 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#081321">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Alislamiah AI">
+<link rel="apple-touch-icon" href="icon.png">
+
+
+<script>
+/* Desktop site من الإعدادات */
+(function () {
+  function applyDesktopSiteFromSettings() {
+    var enabled = false;
+    try { enabled = localStorage.getItem("desktopSite") === "true"; } catch (e) {}
+    var viewportMeta = document.querySelector('meta[name="viewport"]');
+    if (!viewportMeta) {
+      viewportMeta = document.createElement('meta');
+      viewportMeta.name = 'viewport';
+      document.head.appendChild(viewportMeta);
+    }
+    if (enabled) {
+      viewportMeta.content = 'width=1024';
+      document.documentElement.classList.add('desktop-site');
+      document.body && document.body.classList.add('desktop-site');
+    } else {
+      viewportMeta.content = 'width=device-width, initial-scale=1.0';
+      document.documentElement.classList.remove('desktop-site');
+      document.body && document.body.classList.remove('desktop-site');
+    }
+  }
+  applyDesktopSiteFromSettings();
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'desktopSite') applyDesktopSiteFromSettings();
+  });
+  document.addEventListener('DOMContentLoaded', applyDesktopSiteFromSettings);
+  // إن رجعت من الإعدادات في نفس التبويب
+  window.addEventListener('pageshow', applyDesktopSiteFromSettings);
+  window.applyDesktopSiteFromSettings = applyDesktopSiteFromSettings;
+})();
+</script>
+
     <title>نتائج البحث - Alislamiah Search Engine</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -188,7 +230,76 @@
             pointer-events: none; border: 1px solid rgba(80,150,230,0.3);
         }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    
+        /* Ask Gemalot */
+        .more-menu .gemalot-item {
+            display: flex; align-items: center; gap: 10px;
+            width: 100%; background: none; border: none;
+            color: #e2e8f0; font-size: 14px; padding: 12px 14px;
+            cursor: pointer; text-align: right;
+        }
+        .more-menu .gemalot-item:hover { background: #162a45; }
+        .more-menu .gemalot-item img {
+            width: 22px; height: 22px; border-radius: 6px; object-fit: contain;
+        }
+        .gemalot-ask-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.62); z-index: 1000001;
+            align-items: flex-end; justify-content: center;
+        }
+        .gemalot-ask-overlay.show { display: flex; }
+        .gemalot-ask-sheet {
+            width: 100%; max-width: 640px; max-height: 82vh;
+            overflow-y: auto; background: #0a1525;
+            border: 1px solid #1a2d45; border-radius: 20px 20px 0 0;
+            padding: 18px 16px 24px;
+            box-shadow: 0 -12px 40px rgba(0,0,0,.45);
+        }
+        .gemalot-ask-head {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+        }
+        .gemalot-ask-head img {
+            width: 36px; height: 36px; border-radius: 10px; object-fit: contain;
+        }
+        .gemalot-ask-head h3 { margin: 0; font-size: 17px; font-weight: 700; }
+        .gemalot-ask-head p { margin: 2px 0 0; font-size: 12px; color: #9aa9bd; }
+        .gemalot-ask-body {
+            background: #081321; border: 1px solid #17283e;
+            border-radius: 14px; padding: 14px; line-height: 1.7;
+            font-size: 14px; color: #dce7f5; min-height: 80px;
+            white-space: pre-wrap;
+        }
+        .gemalot-ask-meta {
+            margin-top: 10px; font-size: 12px; color: #7f93ad;
+        }
+        .gemalot-ask-actions {
+            display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+        }
+        .gemalot-ask-actions button {
+            flex: 1; min-width: 120px; padding: 12px;
+            border-radius: 12px; border: 1px solid #1e3350;
+            background: #12243b; color: #fff; font-size: 14px; cursor: pointer;
+        }
+        .gemalot-ask-actions button.primary {
+            background: linear-gradient(135deg, #087fff, #08b9ef);
+            border: none; font-weight: 700;
+        }
+
     </style>
+
+<script>
+/* تسجيل Service Worker + تفعيل زر التثبيت بقدرة المتصفح */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function (err) {
+        console.log('SW register failed', err);
+      });
+    });
+  }
+})();
+</script>
+
 </head>
 <body>
 
@@ -286,8 +397,11 @@
                         <button type="button" onclick="copyCurrentLink()">🔗 Copy Link</button>
                         <button type="button" onclick="shareCurrent()">📤 Share</button>
                         <button type="button" onclick="window.location.href='Settings.html'">⚙️ Settings</button>
+                        <button type="button" class="gemalot-item" onclick="askGemalot()">
+                            <img src="Gemalot.png" alt="Gemalot"> Ask Gemalot
+                        </button>
 
-<button type="button" id="pwa-install-btn" onclick="installShortcut()" class="hidden">📲 Add to home screen</button>
+<button type="button" id="pwa-install-btn" onclick="installShortcut()">📲 Add to home screen</button>
 
                     </div>
                 </div>
@@ -1221,6 +1335,8 @@
         }
 
         function openInFrame(url) {
+            try { window.__gemalotLastOpened = Object.assign({}, window.__gemalotLastOpened||{}, { url: url }); } catch(e) {}
+
             url = normalizeUrl(url);
             if (!url) {
                 showToast('رابط غير صالح');
@@ -1410,30 +1526,311 @@ const container = document.getElementById('resultsList');
     }
 });
 
-let deferredPrompt;
-const installBtn = document.getElementById('pwa-install-btn');
+/* إضافة للشاشة الرئيسية — beforeinstallprompt الرسمي فقط */
+var deferredPrompt = null;
 
-window.addEventListener('beforeinstallprompt', (e) => {
+window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault();
   deferredPrompt = e;
-  if (installBtn) {
-    installBtn.classList.remove('hidden');
+  window.__a2hsReady = true;
+  var btn = document.getElementById('pwa-install-btn');
+  if (btn) {
+    btn.classList.remove('hidden');
+    btn.removeAttribute('disabled');
+    btn.style.opacity = '1';
   }
 });
 
-function installShortcut() {
-  if (!deferredPrompt) return;
-  
-  deferredPrompt.prompt();
-  
-  deferredPrompt.userChoice.then((choiceResult) => {
-    if (choiceResult.outcome === 'accepted') {
-      console.log('User accepted the A2HS prompt');
+window.addEventListener('appinstalled', function () {
+  deferredPrompt = null;
+  window.__a2hsReady = false;
+  var btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.classList.add('hidden');
+});
+
+function installShortcut(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try { if (typeof closeMoreMenu === 'function') closeMoreMenu(); } catch (e) {}
+
+  // 1) نافذة التثبيت الأصلية للمتصفح
+  // مهم: prompt() لا تُرجع Promise — userChoice هو الـ Promise
+  if (deferredPrompt) {
+    try {
+      deferredPrompt.prompt();
+      if (deferredPrompt.userChoice && typeof deferredPrompt.userChoice.then === 'function') {
+        deferredPrompt.userChoice.then(function (choice) {
+          deferredPrompt = null;
+          var btn = document.getElementById('pwa-install-btn');
+          if (btn) btn.classList.add('hidden');
+          console.log('A2HS:', choice && choice.outcome);
+        }).catch(function (err) {
+          console.log('A2HS userChoice error', err);
+          deferredPrompt = null;
+        });
+      } else {
+        deferredPrompt = null;
+      }
+    } catch (err) {
+      console.log('A2HS prompt error', err);
+      deferredPrompt = null;
     }
-    deferredPrompt = null;
-    installBtn.classList.add('hidden');
-  });
+    return;
+  }
+
+  // 2) جسر التطبيق (WebView) إن وُجد
+  try {
+    if (window.Android) {
+      if (typeof Android.addToHomeScreen === 'function') { Android.addToHomeScreen(); return; }
+      if (typeof Android.installShortcut === 'function') { Android.installShortcut(); return; }
+      if (typeof Android.createShortcut === 'function') { Android.createShortcut(); return; }
+      if (typeof Android.installApp === 'function') { Android.installApp(); return; }
+      if (typeof Android.addShortcut === 'function') { Android.addShortcut(); return; }
+    }
+  } catch (e) {}
+
+  // 3) انتظر الحدث قليلاً ثم أعد المحاولة مرة واحدة
+  var n = 0;
+  var t = setInterval(function () {
+    n++;
+    if (deferredPrompt) {
+      clearInterval(t);
+      try {
+        deferredPrompt.prompt();
+        if (deferredPrompt.userChoice && deferredPrompt.userChoice.then) {
+          deferredPrompt.userChoice.then(function () {
+            deferredPrompt = null;
+            var btn = document.getElementById('pwa-install-btn');
+            if (btn) btn.classList.add('hidden');
+          });
+        }
+      } catch (e) {
+        deferredPrompt = null;
+      }
+    } else if (n >= 20) {
+      clearInterval(t);
+    }
+  }, 250);
 }
+
+window.installShortcut = installShortcut;
+
+
+
+/* =========================================
+   Ask Gemalot — تحليل مباشر بدون حفظ
+========================================= */
+(function(){
+  // آخر نتيجة فُتحت (في الذاكرة فقط، لا localStorage)
+  window.__gemalotLastOpened = window.__gemalotLastOpened || null;
+
+  function closeMoreMenuSafe(){
+    try { if (typeof closeMoreMenu === 'function') closeMoreMenu(); } catch(e) {}
+  }
+
+  window.closeGemalotAsk = function(){
+    var el = document.getElementById('gemalotAskOverlay');
+    if (el) el.classList.remove('show');
+  };
+
+  function textFromNode(el){
+    if (!el) return '';
+    return String(el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  /** يجمع ما يظهر على الشاشة الآن */
+  function collectVisibleContext(){
+    var ctx = {
+      mode: 'results',
+      query: '',
+      url: '',
+      title: '',
+      items: [],
+      pageText: ''
+    };
+
+    var input = document.getElementById('searchInput');
+    if (input) ctx.query = (input.value || '').trim();
+
+    var wrap = document.getElementById('site-frame-wrap');
+    var frameActive = wrap && wrap.classList.contains('active');
+    var frame = document.getElementById('site-frame');
+
+    if (frameActive && (window.currentOpenUrl || (frame && frame.src))) {
+      ctx.mode = 'site';
+      ctx.url = window.currentOpenUrl || frame.src || '';
+      if (window.__gemalotLastOpened) {
+        ctx.title = window.__gemalotLastOpened.title || '';
+        ctx.items = [window.__gemalotLastOpened];
+      }
+      // محاولة قراءة محتوى الإطار إن كان نفس المصدر
+      try {
+        if (frame && frame.contentDocument) {
+          var doc = frame.contentDocument;
+          ctx.title = ctx.title || (doc.title || '');
+          var bodyText = textFromNode(doc.body);
+          if (bodyText) ctx.pageText = bodyText.slice(0, 6000);
+        }
+      } catch (err) {
+        // cross-origin — نعتمد على العنوان/الوصف المرئي فقط
+      }
+      return ctx;
+    }
+
+    // نتائج البحث الظاهرة
+    var cards = document.querySelectorAll('#resultsList .result-card, #resultsList [data-url]');
+    if (!cards.length) {
+      cards = document.querySelectorAll('#resultsList > div');
+    }
+    cards.forEach(function(card, idx){
+      if (idx > 12) return;
+      var titleEl = card.querySelector('h2, h3, .title, strong');
+      var descEl = card.querySelector('p, .desc, .snippet');
+      var link = card.getAttribute('data-url') || '';
+      if (!link) {
+        var a = card.querySelector('a[href]');
+        if (a) link = a.getAttribute('href') || '';
+      }
+      var t = textFromNode(titleEl) || textFromNode(card).slice(0, 80);
+      var d = textFromNode(descEl);
+      if (t || d || link) {
+        ctx.items.push({ title: t, desc: d, url: link });
+      }
+    });
+
+    // صندوق إجابة AI الظاهر
+    var aiBox = document.getElementById('aiAnswerText');
+    if (aiBox && aiBox.offsetParent !== null) {
+      var aiT = textFromNode(aiBox);
+      if (aiT) ctx.pageText = aiT.slice(0, 3000);
+    }
+
+    return ctx;
+  }
+
+  /** تحليل محلي لما يُرى — بدون أي حفظ */
+  function analyzeVisible(ctx){
+    var lines = [];
+    lines.push('🧠 تحليل Gemalot (مباشر — غير محفوظ)');
+    lines.push('');
+
+    if (ctx.query) {
+      lines.push('🔎 استعلام البحث الظاهر: «' + ctx.query + '»');
+      lines.push('');
+    }
+
+    if (ctx.mode === 'site') {
+      lines.push('🌐 أنت تشاهد موقعاً الآن');
+      if (ctx.title) lines.push('العنوان: ' + ctx.title);
+      if (ctx.url) lines.push('الرابط: ' + ctx.url);
+      lines.push('');
+      if (ctx.pageText && ctx.pageText.length > 40) {
+        var sample = ctx.pageText.replace(/\s+/g, ' ').trim();
+        var sentences = sample.split(/(?<=[.!?؟。])\s+/).filter(function(s){ return s.length > 25; });
+        var pick = sentences.slice(0, 5);
+        if (!pick.length) pick = [sample.slice(0, 400)];
+        lines.push('📄 ملخص مما أمكن قراءته من الصفحة:');
+        pick.forEach(function(s, i){
+          lines.push((i+1) + ') ' + s.slice(0, 220));
+        });
+        lines.push('');
+        lines.push('💡 الخلاصة: الصفحة تدور حول «' + (ctx.title || ctx.query || 'المحتوى الظاهر') + '». ركّز على الفقرات الأولى أعلاه كنظرة سريعة.');
+      } else {
+        lines.push('⚠️ المحتوى الداخلي للموقع محمي (Cross-Origin)، لذلك التحليل يعتمد على العنوان والرابط وما يظهر في واجهة Alislamiah فقط.');
+        if (ctx.items && ctx.items[0] && ctx.items[0].desc) {
+          lines.push('');
+          lines.push('من بطاقة النتيجة:');
+          lines.push(ctx.items[0].desc);
+        }
+        lines.push('');
+        lines.push('💡 نصيحة: افتح مواقع alislamiah.github.io داخل الإطار ليتمكن Gemalot من قراءة النص مباشرة.');
+      }
+      return lines.join('\n');
+    }
+
+    // وضع النتائج
+    if (!ctx.items.length && !ctx.pageText) {
+      lines.push('لا يوجد محتوى ظاهر للتحليل الآن.');
+      lines.push('ابحث عن شيء أو افتح نتيجة، ثم اضغط Ask Gemalot مرة أخرى.');
+      return lines.join('\n');
+    }
+
+    if (ctx.pageText) {
+      lines.push('📌 من ملخص الواجهة الظاهر:');
+      lines.push(ctx.pageText.slice(0, 800));
+      lines.push('');
+    }
+
+    if (ctx.items.length) {
+      lines.push('📋 ملخص النتائج الظاهرة على الشاشة (' + ctx.items.length + '):');
+      ctx.items.slice(0, 8).forEach(function(it, i){
+        var bit = (i+1) + '. ' + (it.title || 'بدون عنوان');
+        if (it.desc) bit += ' — ' + it.desc.slice(0, 140);
+        if (it.url) bit += ' | ' + it.url;
+        lines.push(bit);
+      });
+      lines.push('');
+      // "تحليل" بسيط: كلمات مفتاحية من العناوين
+      var bag = {};
+      ctx.items.forEach(function(it){
+        String(it.title + ' ' + (it.desc||'')).split(/[^\w\u0600-\u06FF]+/).forEach(function(w){
+          w = w.trim();
+          if (w.length < 3) return;
+          var low = w.toLowerCase();
+          if (['the','and','for','http','https','www','com'].indexOf(low) >= 0) return;
+          bag[low] = (bag[low] || 0) + 1;
+        });
+      });
+      var top = Object.keys(bag).sort(function(a,b){ return bag[b]-bag[a]; }).slice(0, 8);
+      if (top.length) {
+        lines.push('🔑 مواضيع بارزة مما تراه: ' + top.join(' · '));
+      }
+      lines.push('');
+      lines.push('💡 الخلاصة: النتائج المعروضة تتعلق بـ«' + (ctx.query || top[0] || 'بحثك') + '». اختر النتيجة الأنسب أو اطلب إعادة التحليل بعد فتح موقع.');
+    }
+
+    return lines.join('\n');
+  }
+
+  window.askGemalot = function(force){
+    closeMoreMenuSafe();
+    var overlay = document.getElementById('gemalotAskOverlay');
+    var body = document.getElementById('gemalotAskBody');
+    var meta = document.getElementById('gemalotAskMeta');
+    if (!overlay || !body) return;
+
+    overlay.classList.add('show');
+    body.textContent = 'جاري تحليل ما يظهر على الشاشة...';
+    if (meta) meta.textContent = '';
+
+    // تأخير خفيف لإظهار اللوحة ثم التحليل (بدون حفظ)
+    setTimeout(function(){
+      var ctx = collectVisibleContext();
+      var report = analyzeVisible(ctx);
+      body.textContent = report;
+      if (meta) {
+        meta.textContent = 'وضع: ' + (ctx.mode === 'site' ? 'صفحة مفتوحة' : 'نتائج البحث') +
+          ' · لا يُحفظ هذا التحليل في الجهاز ولا في السحابة';
+      }
+    }, force ? 80 : 120);
+  };
+
+  // عند فتح رابط، احتفظ بالوصف الظاهر في الذاكرة فقط
+  var _openInFrame = window.openInFrame;
+  // يُربط لاحقاً بعد تعريف openInFrame إن لزم
+  document.addEventListener('click', function(e){
+    var card = e.target.closest && e.target.closest('.result-card');
+    if (!card) return;
+    var titleEl = card.querySelector('h2, h3, .title, strong');
+    var descEl = card.querySelector('p, .desc, .snippet');
+    var url = card.getAttribute('data-url') || '';
+    window.__gemalotLastOpened = {
+      title: (titleEl && (titleEl.innerText||'').trim()) || '',
+      desc: (descEl && (descEl.innerText||'').trim()) || '',
+      url: url
+    };
+  }, true);
+})();
+
 
 /* =========================================
    نظام اللغة الموحد - Alislamiah
@@ -1465,5 +1862,24 @@ window.addEventListener("storage", function (e) {
 });
 
     </script>
+
+<div class="gemalot-ask-overlay" id="gemalotAskOverlay" onclick="if(event.target===this)closeGemalotAsk()">
+  <div class="gemalot-ask-sheet" onclick="event.stopPropagation()">
+    <div class="gemalot-ask-head">
+      <img src="Gemalot.png" alt="Gemalot">
+      <div>
+        <h3>Ask Gemalot</h3>
+        <p>تحليل مباشر لما تراه الآن — بدون حفظ</p>
+      </div>
+    </div>
+    <div class="gemalot-ask-body" id="gemalotAskBody">جاري التحليل...</div>
+    <div class="gemalot-ask-meta" id="gemalotAskMeta"></div>
+    <div class="gemalot-ask-actions">
+      <button type="button" class="primary" onclick="askGemalot(true)">إعادة التحليل</button>
+      <button type="button" onclick="closeGemalotAsk()">إغلاق</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
