@@ -525,35 +525,6 @@ body{
     background:#173967;color:#fff;font-size:15px;cursor:pointer;
 }
 
-
-.notif-overlay{
-    display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);
-    z-index:2000;align-items:flex-end;justify-content:center;
-}
-.notif-overlay.show{display:flex}
-.notif-sheet{
-    width:100%;max-width:520px;max-height:88vh;overflow-y:auto;
-    background:#0a1525;border-radius:20px 20px 0 0;
-    border:1px solid #17283e;padding:18px 18px 28px;
-}
-.notif-sheet h3{font-size:18px;margin:0 0 6px}
-.notif-sheet .sub{color:#9aa9bd;font-size:13px;margin-bottom:16px}
-.notif-row{
-    display:flex;align-items:center;justify-content:space-between;
-    gap:12px;padding:14px 0;border-bottom:1px solid #16263b;
-}
-.notif-row:last-child{border-bottom:none}
-.notif-row .txt h4{font-size:15px;margin:0 0 4px;font-weight:600}
-.notif-row .txt p{font-size:12px;color:#9aa9bd;margin:0;line-height:1.45}
-.notif-close{
-    width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;
-    background:#173967;color:#fff;font-size:15px;cursor:pointer;
-}
-.notif-open-page{
-    width:100%;margin-top:8px;padding:12px;border:1px solid #1e3350;border-radius:12px;
-    background:#0d1a2c;color:#4da3ff;font-size:14px;cursor:pointer;
-}
-
 </style>
 
 </head>
@@ -646,24 +617,11 @@ body{
             <div class="arrow">›</div>
         </div>
 
-        
-        <!-- NOTIFICATIONS -->
-        <div class="setting" onclick="openNotificationsSettings()">
-            <div class="setting-left">
-                <div class="icon">🔔</div>
-                <div class="text">
-                    <h2>Notifications</h2>
-                    <p>Manage alerts and updates</p>
-                </div>
-            </div>
-            <div class="arrow">›</div>
-        </div>
-
         <!-- HISTORY -->
 
         <div
             class="setting"
-            onclick="openHistory()">
+            id="rowHistory" onclick="openHistory()">
 
             <div class="setting-left">
 
@@ -690,9 +648,7 @@ body{
         </div>
 
 <!-- SAVED PASSWORDS -->
-<div
-    class="setting"
-    onclick="window.location.href='saved.passwords.html'">
+<div class="setting" id="rowPasswords" onclick="window.location.href='saved.passwords.html'">
 
     <div class="setting-left">
 
@@ -721,7 +677,7 @@ body{
 
         <!-- DESKTOP SITE -->
 
-        <div class="setting">
+        <div class="setting" id="rowDesktop">
 
             <div class="setting-left">
 
@@ -763,7 +719,7 @@ body{
 
         <div
             class="setting"
-            onclick="openSearchEngine()">
+            id="rowSearchEngine" onclick="openSearchEngine()">
 
             <div class="setting-left">
 
@@ -796,7 +752,7 @@ body{
 
         <div
             class="setting"
-            onclick="openDefaultBrowser()">
+            id="rowDefaultBrowser" onclick="openDefaultBrowser()">
 
             <div class="setting-left">
 
@@ -1595,26 +1551,23 @@ function applyLanguage(lang) {
     // عنوان القسم
     document.querySelector(".section-title").textContent = t.sectionTitle;
 
-    // الإعدادات
-    const settings = document.querySelectorAll(".setting");
-    
-    // History
-    settings[0].querySelector("h2").textContent = t.history;
-    settings[0].querySelector("p").textContent = t.historyDesc;
-
-    // Passwords
-    settings[1].querySelector("h2").textContent = t.passwords;
-    settings[1].querySelector("p").textContent = t.passwordsDesc;
-
-    // Desktop site
-    settings[2].querySelector("h2").textContent = t.desktop;
-    settings[2].querySelector("p").textContent = t.desktopDesc;
-
-    // Search Engine
-    settings[3].querySelector("h2").textContent = t.searchEngine;
-
-    // Default browser
-    settings[4].querySelector("h2").textContent = t.defaultBrowser;
+    // الإعدادات - بالـ ID وليس بالترتيب [0][1][2]، لأن صفين جديدين
+    // (Alislamiah services و Gemalot) أُضيفا في الأعلى، فكان الترتيب ينزاح
+    // بـ 2 ويأخذ كل صف عنوان الصف الذي بعده: Services يصير History،
+    // Gemalot يصير Passwords، History يصير Desktop site... إلخ
+    function setRow(id, title, desc){
+        var row = document.getElementById(id);
+        if(!row) return;
+        var h = row.querySelector("h2"); if(h && title) h.textContent = title;
+        var pp = row.querySelector("p"); if(pp && desc) pp.textContent = desc;
+    }
+    setRow("rowHistory", t.history, t.historyDesc);
+    setRow("rowPasswords", t.passwords, t.passwordsDesc);
+    setRow("rowDesktop", t.desktop, t.desktopDesc);
+    setRow("rowSearchEngine", t.searchEngine, null);
+    setRow("rowDefaultBrowser", t.defaultBrowser, null);
+    // ملاحظة: Search Engine و Default browser نمرر desc = null حتى لا
+    // نمسح القيمة الحالية (اسم المحرك / اسم المتصفح) التي يملؤها updateCurrentEngine
 
     // Language
     document.getElementById("langTitle").textContent = t.language;
@@ -1711,83 +1664,6 @@ window.addEventListener(
 
 
 
-
-<div class="notif-overlay" id="notifOverlay" onclick="if(event.target===this)closeNotificationsSettings()">
-  <div class="notif-sheet" onclick="event.stopPropagation()">
-    <h3>Notifications</h3>
-    <p class="sub">تحكم في الإشعارات التي تصل إليك</p>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>Allow notifications</h4>
-        <p>تفعيل أو إيقاف كل الإشعارات</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_allow" onchange="saveNotifPref('allow', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>From Gemalot</h4>
-        <p>تنبيهات المساعد الذكي والاقتراحات</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_gemalot" onchange="saveNotifPref('gemalot', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>Alislamiah AI updates</h4>
-        <p>تحديثات المنتج والميزات الجديدة</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_aiUpdates" onchange="saveNotifPref('aiUpdates', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>Alislamiah 465 updates</h4>
-        <p>أخبار وتحديثات Alislamiah 465</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_a465" onchange="saveNotifPref('a465', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>Explore Alislamiah Apps</h4>
-        <p>اكتشاف التطبيقات والخدمات الجديدة</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_exploreApps" onchange="saveNotifPref('exploreApps', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <div class="notif-row">
-      <div class="txt">
-        <h4>Alislamiah search console notifications</h4>
-        <p>تنبيهات وحدة تحكم البحث</p>
-      </div>
-      <label class="switch" onclick="event.stopPropagation()">
-        <input type="checkbox" id="n_searchConsole" onchange="saveNotifPref('searchConsole', this.checked)">
-        <span class="slider"></span>
-      </label>
-    </div>
-
-    <button type="button" class="notif-open-page" onclick="window.location.href='Notifications.html'">Open Notifications</button>
-    <button type="button" class="notif-close" onclick="closeNotificationsSettings()">Done</button>
-  </div>
-</div>
-
 <div class="gemalot-overlay" id="gemalotOverlay" onclick="if(event.target===this)closeGemalotAI()">
   <div class="gemalot-sheet" onclick="event.stopPropagation()">
     <h3>Gemalot and AI</h3>
@@ -1874,93 +1750,6 @@ window.addEventListener(
   </div>
 </div>
 
-
-
-<script>
-/* Notification preferences */
-(function(){
-  var KEY = 'alislamiah_notification_prefs';
-  var defaults = {
-    allow: true,
-    gemalot: true,
-    aiUpdates: true,
-    a465: true,
-    exploreApps: true,
-    searchConsole: true
-  };
-
-  function readPrefs(){
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return Object.assign({}, defaults);
-      return Object.assign({}, defaults, JSON.parse(raw));
-    } catch (e) {
-      return Object.assign({}, defaults);
-    }
-  }
-
-  function writePrefs(p){
-    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch (e) {}
-    // مزامنة Firestore إن وُجد مستخدم
-    try {
-      if (window.firebase && firebase.auth && firebase.firestore) {
-        var u = firebase.auth().currentUser;
-        if (u) {
-          firebase.firestore().collection('users').doc(u.uid)
-            .collection('settings').doc('notifications')
-            .set(Object.assign({}, p, { updatedAt: firebase.firestore.FieldValue.serverTimestamp() }), { merge: true })
-            .catch(function(){});
-        }
-      }
-    } catch (e) {}
-  }
-
-  function applyUI(p){
-    var map = {
-      allow: 'n_allow',
-      gemalot: 'n_gemalot',
-      aiUpdates: 'n_aiUpdates',
-      a465: 'n_a465',
-      exploreApps: 'n_exploreApps',
-      searchConsole: 'n_searchConsole'
-    };
-    Object.keys(map).forEach(function(k){
-      var el = document.getElementById(map[k]);
-      if (el) el.checked = !!p[k];
-    });
-  }
-
-  window.openNotificationsSettings = function(){
-    var el = document.getElementById('notifOverlay');
-    if (el) el.classList.add('show');
-    applyUI(readPrefs());
-  };
-  window.closeNotificationsSettings = function(){
-    var el = document.getElementById('notifOverlay');
-    if (el) el.classList.remove('show');
-  };
-
-  window.saveNotifPref = function(key, value){
-    var p = readPrefs();
-    p[key] = !!value;
-    if (key === 'allow' && value) {
-      // طلب إذن المتصفح
-      if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
-        Notification.requestPermission().catch(function(){});
-      }
-    }
-    if (key === 'allow' && !value) {
-      // عند الإيقاف الكلي لا نغيّر باقي المفاتيح — تُعرض فقط عند allow
-    }
-    writePrefs(p);
-    applyUI(p);
-  };
-
-  document.addEventListener('DOMContentLoaded', function(){
-    applyUI(readPrefs());
-  });
-})();
-</script>
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
