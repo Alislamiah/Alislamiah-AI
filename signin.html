@@ -17,23 +17,20 @@ h1{font-size:24px;margin-bottom:6px}
 .input-group input{width:100%;padding:14px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;color:#fff;font-size:15px;outline:none}
 .input-group input:focus{border-color:#00c3ff}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#0077ff,#00c3ff);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
-
-/* فاصل بين طرق الدخول */
 .divider{display:flex;align-items:center;margin:20px 0;color:#7a93b4;font-size:13px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.15)}
 .divider span{padding:0 12px}
-
-/* زر GitHub */
 .btn-github{width:100%;padding:13px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#24292e;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s ease}
 .btn-github:hover{background:#2f363d;border-color:rgba(255,255,255,.4)}
 .btn-github svg{width:20px;height:20px;fill:currentColor}
-
+.btn-midad{width:100%;padding:13px;border:1px solid rgba(216,243,106,.45);border-radius:12px;background:#185b45;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s ease;margin-top:12px}
+.btn-midad:hover{background:#104934;border-color:#d8f36a}
+.btn-midad img{width:26px;height:26px;border-radius:8px;object-fit:cover;flex-shrink:0}
+.btn-midad:disabled{opacity:.6;cursor:not-allowed}
 .message{margin-top:14px;font-size:14px;min-height:20px}
 .message.error{color:#ff6b6b}.message.success{color:#4ade80}
 .links{margin-top:22px;font-size:14px;color:#9fb8e0}
 .links a{color:#00c3ff;text-decoration:none;font-weight:600}
-
-/* نافذة حفظ كلمة المرور */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;justify-content:center;align-items:center;z-index:100}
 .modal-overlay.show{display:flex}
 .modal{background:#12182b;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:28px;width:90%;max-width:360px;text-align:center}
@@ -47,7 +44,6 @@ h1{font-size:24px;margin-bottom:6px}
 </head>
 <body>
 <div class="bg"></div>
-
 <div class="container">
   <div class="logo">AI</div>
   <h1>تسجيل الدخول</h1>
@@ -57,12 +53,10 @@ h1{font-size:24px;margin-bottom:6px}
     <label>البريد الإلكتروني</label>
     <input type="email" id="email" placeholder="example@email.com">
   </div>
-
   <div class="input-group">
     <label>كلمة المرور</label>
     <input type="password" id="password" placeholder="••••••••">
   </div>
-
   <button class="btn" id="loginBtn">دخول</button>
 
   <div class="divider"><span>أو</span></div>
@@ -72,14 +66,17 @@ h1{font-size:24px;margin-bottom:6px}
     Continue with GitHub
   </button>
 
-  <div class="message" id="msg"></div>
+  <button class="btn-midad" id="midadBtn">
+    <img src="https://alislamiah.github.io/Alislamiah-AI/Midad.png" alt="مداد">
+    Sign in with مداد
+  </button>
 
+  <div class="message" id="msg"></div>
   <div class="links">
     ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a>
   </div>
 </div>
 
-<!-- سؤال حفظ كلمة المرور -->
 <div class="modal-overlay" id="saveModal">
   <div class="modal">
     <h3>هل تريد حفظ كلمة المرور؟</h3>
@@ -94,7 +91,8 @@ h1{font-size:24px;margin-bottom:6px}
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signInWithPopup, GithubAuthProvider } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBrv1ky0Br5nLb68uvdXE3o6QdzTKpIU4g",
@@ -111,11 +109,15 @@ h1{font-size:24px;margin-bottom:6px}
   const db = getFirestore(app);
   const githubProvider = new GithubAuthProvider();
 
+  const SUPABASE_URL = "https://iinymsdcxkviigpvcurj.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_sN6tKiMytU1GVsPLcw2h-Q_KIY8LVzA";
+  const MIDAD_BRIDGE_URL = "https://nazim10-u.github.io/nazim/?auth_bridge=1";
+  const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
   let tempData = null;
+  let midadPopup = null;
+  let midadWaitTimer = null;
 
-  function deviceId(){ return "cloud"; }
-
-  /** حفظ الجلسة في Firestore + كاش محلي للواجهة فقط */
   async function setCurrentUser(user) {
     const payload = {
       id: user.id || user.uid || "",
@@ -125,15 +127,12 @@ h1{font-size:24px;margin-bottom:6px}
     };
     const uid = payload.id;
     if (!uid) return;
-
     await setDoc(doc(db, "users", uid), {
       name: payload.name,
       email: payload.email,
       photoURL: payload.photoURL || "",
       updatedAt: serverTimestamp()
     }, { merge: true });
-
-    // قائمة الحسابات على مستوى المستخدم في Firestore (بدون localStorage)
     await setDoc(doc(db, "users", uid, "meta", "session"), {
       lastLoginAt: serverTimestamp(),
       name: payload.name,
@@ -142,7 +141,6 @@ h1{font-size:24px;margin-bottom:6px}
     }, { merge: true });
   }
 
-  /** حفظ كلمة مرور في Firestore تحت المستخدم */
   async function savePasswordToFirestore(uid, item) {
     if (!uid) return;
     const ref = doc(db, "users", uid, "vault", "passwords");
@@ -162,13 +160,11 @@ h1{font-size:24px;margin-bottom:6px}
     const msg = document.getElementById("msg");
     msg.textContent = "";
     msg.className = "message";
-
     if (!email || !password) {
       msg.className = "message error";
       msg.textContent = "يرجى إدخال البريد وكلمة المرور";
       return;
     }
-
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const user = userCredential.user;
@@ -215,6 +211,111 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
+  function cleanupMidadWait() {
+    if (midadWaitTimer) {
+      clearInterval(midadWaitTimer);
+      midadWaitTimer = null;
+    }
+    window.removeEventListener("message", onMidadMessage);
+    const btn = document.getElementById("midadBtn");
+    if (btn) btn.disabled = false;
+  }
+
+  function onMidadMessage(event) {
+    if (!event.origin || !String(event.origin).includes("nazim10-u.github.io")) return;
+    const data = event.data;
+    if (!data || data.type !== "midad-auth") return;
+
+    cleanupMidadWait();
+    if (midadPopup && !midadPopup.closed) {
+      try { midadPopup.close(); } catch (_) {}
+    }
+
+    const msg = document.getElementById("msg");
+    if (!data.ok) {
+      msg.className = "message error";
+      if (data.error === "no_session") {
+        msg.textContent = "لا توجد جلسة مداد نشطة. سجّل الدخول في مداد أولاً ثم أعد المحاولة.";
+      } else if (data.error === "supabase_not_configured") {
+        msg.textContent = "إعدادات Supabase في مداد غير مكتملة.";
+      } else {
+        msg.textContent = "تعذّر قراءة جلسة مداد: " + (data.error || "خطأ غير معروف");
+      }
+      return;
+    }
+
+    finishMidadLogin(data);
+  }
+
+  async function finishMidadLogin(data) {
+    const msg = document.getElementById("msg");
+    try {
+      if (data.access_token && data.refresh_token) {
+        await supabaseClient.auth.setSession({
+          access_token: data.access_token,
+          refresh_token: data.refresh_token
+        });
+      }
+      const user = data.user || {};
+      const meta = user.user_metadata || {};
+      tempData = {
+        id: "midad-" + (user.id || ""),
+        name: meta.full_name || meta.name || (user.email ? String(user.email).split("@")[0] : "مستخدم مداد"),
+        email: user.email || "",
+        password: "تسجيل عبر مداد",
+        photoURL: meta.avatar_url || meta.picture || ""
+      };
+      msg.textContent = "";
+      msg.className = "message";
+      document.getElementById("saveModal").classList.add("show");
+    } catch (e) {
+      console.error(e);
+      msg.className = "message error";
+      msg.textContent = "تعذّر إكمال تسجيل الدخول بمداد.";
+    }
+  }
+
+  function loginWithMidad() {
+    const msg = document.getElementById("msg");
+    const midadBtn = document.getElementById("midadBtn");
+    msg.textContent = "";
+    msg.className = "message";
+    midadBtn.disabled = true;
+
+    cleanupMidadWait();
+    window.addEventListener("message", onMidadMessage);
+
+    const w = 480, h = 640;
+    const left = Math.max(0, (screen.width - w) / 2);
+    const top = Math.max(0, (screen.height - h) / 2);
+    midadPopup = window.open(
+      MIDAD_BRIDGE_URL,
+      "midad_auth",
+      `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=yes,status=no`
+    );
+
+    if (!midadPopup) {
+      msg.className = "message error";
+      msg.textContent = "المتصفح منع النافذة المنبثقة. اسمح بالنوافذ لهذا الموقع ثم أعد المحاولة.";
+      midadBtn.disabled = false;
+      window.removeEventListener("message", onMidadMessage);
+      return;
+    }
+
+    msg.className = "message";
+    msg.textContent = "جارٍ قراءة جلسة مداد…";
+
+    midadWaitTimer = setInterval(() => {
+      if (midadPopup && midadPopup.closed) {
+        cleanupMidadWait();
+        if (!document.getElementById("saveModal").classList.contains("show")) {
+          msg.className = "message error";
+          msg.textContent = "تم إغلاق نافذة مداد قبل إكمال تسجيل الدخول.";
+        }
+      }
+    }, 500);
+  }
+
   async function saveYes() {
     if (!tempData) return;
     try {
@@ -254,20 +355,11 @@ h1{font-size:24px;margin-bottom:6px}
     window.location.href = "index.html";
   }
 
-  window.login = login;
-  window.loginWithGitHub = loginWithGitHub;
-  window.saveYes = saveYes;
-  window.saveNo = saveNo;
-
-  const loginBtn = document.getElementById("loginBtn");
-  const githubBtn = document.getElementById("githubBtn");
-  const saveYesBtn = document.getElementById("saveYesBtn");
-  const saveNoBtn = document.getElementById("saveNoBtn");
-  if (loginBtn) loginBtn.addEventListener("click", login);
-  if (githubBtn) githubBtn.addEventListener("click", loginWithGitHub);
-  if (saveYesBtn) saveYesBtn.addEventListener("click", saveYes);
-  if (saveNoBtn) saveNoBtn.addEventListener("click", saveNo);
+  document.getElementById("loginBtn")?.addEventListener("click", login);
+  document.getElementById("githubBtn")?.addEventListener("click", loginWithGitHub);
+  document.getElementById("midadBtn")?.addEventListener("click", loginWithMidad);
+  document.getElementById("saveYesBtn")?.addEventListener("click", saveYes);
+  document.getElementById("saveNoBtn")?.addEventListener("click", saveNo);
 </script>
-
 </body>
 </html>
