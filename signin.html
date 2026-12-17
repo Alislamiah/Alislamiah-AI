@@ -111,7 +111,7 @@ h1{font-size:24px;margin-bottom:6px}
 
   const SUPABASE_URL = "https://iinymsdcxkviigpvcurj.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_sN6tKiMytU1GVsPLcw2h-Q_KIY8LVzA";
-  const MIDAD_BRIDGE_URL = "https://nazim10-u.github.io/nazim/?auth_bridge=1";
+  const MIDAD_BRIDGE_URL = "https://alislamiah.github.io/Midad/?auth_bridge=1";
   const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let tempData = null;
@@ -222,7 +222,11 @@ h1{font-size:24px;margin-bottom:6px}
   }
 
   function onMidadMessage(event) {
-    if (!event.origin || !String(event.origin).includes("nazim10-u.github.io")) return;
+    const okOrigin = event.origin && (
+      String(event.origin).toLowerCase().includes("alislamiah.github.io") ||
+      String(event.origin).toLowerCase().includes("nazim10-u.github.io")
+    );
+    if (!okOrigin) return;
     const data = event.data;
     if (!data || data.type !== "midad-auth") return;
 
