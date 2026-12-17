@@ -51,23 +51,24 @@ h1{font-size:24px;margin-bottom:6px}
 
   <div class="input-group">
     <label>البريد الإلكتروني</label>
-    <input type="email" id="email" placeholder="example@email.com">
+    <input type="email" id="email" placeholder="example@email.com" autocomplete="email">
   </div>
   <div class="input-group">
     <label>كلمة المرور</label>
-    <input type="password" id="password" placeholder="••••••••">
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
   </div>
-  <button class="btn" id="loginBtn">دخول</button>
+
+  <button type="button" class="btn" id="loginBtn">دخول</button>
 
   <div class="divider"><span>أو</span></div>
 
-  <button class="btn-github" id="githubBtn">
-    <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+  <button type="button" class="btn-github" id="githubBtn" data-provider="github">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
     Continue with GitHub
   </button>
 
-  <button class="btn-midad" id="midadBtn">
-    <img src="https://alislamiah.github.io/Alislamiah-AI/Midad.png" alt="مداد">
+  <button type="button" class="btn-midad" id="midadBtn" data-provider="midad">
+    <img src="https://alislamiah.github.io/Alislamiah-AI/Midad.png" alt="مداد" width="26" height="26">
     Sign in with مداد
   </button>
 
@@ -82,8 +83,8 @@ h1{font-size:24px;margin-bottom:6px}
     <h3>هل تريد حفظ كلمة المرور؟</h3>
     <p>سيتم حفظها في صفحة كلمات المرور المحفوظة حتى تتمكن من استرجاعها لاحقاً.</p>
     <div class="modal-btns">
-      <button class="btn-yes" id="saveYesBtn">نعم، احفظها</button>
-      <button class="btn-no" id="saveNoBtn">لا</button>
+      <button type="button" class="btn-yes" id="saveYesBtn">نعم، احفظها</button>
+      <button type="button" class="btn-no" id="saveNoBtn">لا</button>
     </div>
   </div>
 </div>
@@ -117,6 +118,12 @@ h1{font-size:24px;margin-bottom:6px}
   let tempData = null;
   let midadPopup = null;
   let midadWaitTimer = null;
+
+  function showMsg(text, type) {
+    const msg = document.getElementById("msg");
+    msg.textContent = text || "";
+    msg.className = type ? ("message " + type) : "message";
+  }
 
   async function setCurrentUser(user) {
     const payload = {
@@ -154,15 +161,12 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  async function login() {
+  async function loginEmailPassword() {
     const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
-    const msg = document.getElementById("msg");
-    msg.textContent = "";
-    msg.className = "message";
+    showMsg("");
     if (!email || !password) {
-      msg.className = "message error";
-      msg.textContent = "يرجى إدخال البريد وكلمة المرور";
+      showMsg("يرجى إدخال البريد وكلمة المرور", "error");
       return;
     }
     try {
@@ -177,19 +181,16 @@ h1{font-size:24px;margin-bottom:6px}
       };
       document.getElementById("saveModal").classList.add("show");
     } catch (error) {
-      msg.className = "message error";
       if (error.code === "auth/invalid-credential" || error.code === "auth/wrong-password" || error.code === "auth/user-not-found") {
-        msg.textContent = "البريد أو كلمة المرور غير صحيحة";
+        showMsg("البريد أو كلمة المرور غير صحيحة", "error");
       } else {
-        msg.textContent = "حدث خطأ أثناء تسجيل الدخول: " + error.message;
+        showMsg("حدث خطأ أثناء تسجيل الدخول: " + error.message, "error");
       }
     }
   }
 
-  async function loginWithGitHub() {
-    const msg = document.getElementById("msg");
-    msg.textContent = "";
-    msg.className = "message";
+  async function loginGitHubOnly() {
+    showMsg("");
     try {
       const result = await signInWithPopup(auth, githubProvider);
       const user = result.user;
@@ -202,11 +203,10 @@ h1{font-size:24px;margin-bottom:6px}
       };
       document.getElementById("saveModal").classList.add("show");
     } catch (error) {
-      msg.className = "message error";
       if (error.code === "auth/account-exists-with-different-credential") {
-        msg.textContent = "هذا البريد مسجل بالفعل بأسلوب دخول آخر";
+        showMsg("هذا البريد مسجل بالفعل بأسلوب دخول آخر", "error");
       } else {
-        msg.textContent = "حدث خطأ أثناء تسجيل الدخول بـ GitHub: " + error.message;
+        showMsg("حدث خطأ أثناء تسجيل الدخول بـ GitHub: " + error.message, "error");
       }
     }
   }
@@ -222,11 +222,12 @@ h1{font-size:24px;margin-bottom:6px}
   }
 
   function onMidadMessage(event) {
-    const okOrigin = event.origin && (
-      String(event.origin).toLowerCase().includes("alislamiah.github.io") ||
-      String(event.origin).toLowerCase().includes("nazim10-u.github.io")
-    );
-    if (!okOrigin) return;
+    const origin = String(event.origin || "").toLowerCase();
+    const ok =
+      origin.includes("alislamiah.github.io") ||
+      origin.includes("nazim10-u.github.io");
+    if (!ok) return;
+
     const data = event.data;
     if (!data || data.type !== "midad-auth") return;
 
@@ -235,15 +236,11 @@ h1{font-size:24px;margin-bottom:6px}
       try { midadPopup.close(); } catch (_) {}
     }
 
-    const msg = document.getElementById("msg");
     if (!data.ok) {
-      msg.className = "message error";
       if (data.error === "no_session") {
-        msg.textContent = "لا توجد جلسة مداد نشطة. سجّل الدخول في مداد أولاً ثم أعد المحاولة.";
-      } else if (data.error === "supabase_not_configured") {
-        msg.textContent = "إعدادات Supabase في مداد غير مكتملة.";
+        showMsg("لا توجد جلسة مداد نشطة. سجّل الدخول في مداد أولاً ثم أعد المحاولة.", "error");
       } else {
-        msg.textContent = "تعذّر قراءة جلسة مداد: " + (data.error || "خطأ غير معروف");
+        showMsg("تعذّر قراءة جلسة مداد: " + (data.error || "خطأ"), "error");
       }
       return;
     }
@@ -252,7 +249,6 @@ h1{font-size:24px;margin-bottom:6px}
   }
 
   async function finishMidadLogin(data) {
-    const msg = document.getElementById("msg");
     try {
       if (data.access_token && data.refresh_token) {
         await supabaseClient.auth.setSession({
@@ -269,21 +265,21 @@ h1{font-size:24px;margin-bottom:6px}
         password: "تسجيل عبر مداد",
         photoURL: meta.avatar_url || meta.picture || ""
       };
-      msg.textContent = "";
-      msg.className = "message";
+      showMsg("");
       document.getElementById("saveModal").classList.add("show");
     } catch (e) {
       console.error(e);
-      msg.className = "message error";
-      msg.textContent = "تعذّر إكمال تسجيل الدخول بمداد.";
+      showMsg("تعذّر إكمال تسجيل الدخول بمداد.", "error");
     }
   }
 
-  function loginWithMidad() {
-    const msg = document.getElementById("msg");
+  function loginMidadOnly(ev) {
+    if (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+    }
     const midadBtn = document.getElementById("midadBtn");
-    msg.textContent = "";
-    msg.className = "message";
+    showMsg("");
     midadBtn.disabled = true;
 
     cleanupMidadWait();
@@ -292,29 +288,27 @@ h1{font-size:24px;margin-bottom:6px}
     const w = 480, h = 640;
     const left = Math.max(0, (screen.width - w) / 2);
     const top = Math.max(0, (screen.height - h) / 2);
+
     midadPopup = window.open(
       MIDAD_BRIDGE_URL,
-      "midad_auth",
-      `width=${w},height=${h},left=${left},top=${top},menubar=no,toolbar=no,location=yes,status=no`
+      "midad_auth_bridge",
+      "width=" + w + ",height=" + h + ",left=" + left + ",top=" + top + ",menubar=no,toolbar=no,location=yes,status=no"
     );
 
     if (!midadPopup) {
-      msg.className = "message error";
-      msg.textContent = "المتصفح منع النافذة المنبثقة. اسمح بالنوافذ لهذا الموقع ثم أعد المحاولة.";
+      showMsg("المتصفح منع النافذة المنبثقة. اسمح بالنوافذ ثم أعد المحاولة.", "error");
       midadBtn.disabled = false;
       window.removeEventListener("message", onMidadMessage);
       return;
     }
 
-    msg.className = "message";
-    msg.textContent = "جارٍ قراءة جلسة مداد…";
+    showMsg("جارٍ قراءة جلسة مداد…");
 
-    midadWaitTimer = setInterval(() => {
+    midadWaitTimer = setInterval(function () {
       if (midadPopup && midadPopup.closed) {
         cleanupMidadWait();
         if (!document.getElementById("saveModal").classList.contains("show")) {
-          msg.className = "message error";
-          msg.textContent = "تم إغلاق نافذة مداد قبل إكمال تسجيل الدخول.";
+          showMsg("تم إغلاق نافذة مداد قبل إكمال تسجيل الدخول.", "error");
         }
       }
     }, 500);
@@ -359,11 +353,32 @@ h1{font-size:24px;margin-bottom:6px}
     window.location.href = "index.html";
   }
 
-  document.getElementById("loginBtn")?.addEventListener("click", login);
-  document.getElementById("githubBtn")?.addEventListener("click", loginWithGitHub);
-  document.getElementById("midadBtn")?.addEventListener("click", loginWithMidad);
-  document.getElementById("saveYesBtn")?.addEventListener("click", saveYes);
-  document.getElementById("saveNoBtn")?.addEventListener("click", saveNo);
+  document.getElementById("loginBtn").onclick = function (e) {
+    e.preventDefault();
+    loginEmailPassword();
+  };
+
+  document.getElementById("githubBtn").onclick = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    loginGitHubOnly();
+  };
+
+  document.getElementById("midadBtn").onclick = function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    loginMidadOnly(e);
+  };
+
+  document.getElementById("saveYesBtn").onclick = function (e) {
+    e.preventDefault();
+    saveYes();
+  };
+
+  document.getElementById("saveNoBtn").onclick = function (e) {
+    e.preventDefault();
+    saveNo();
+  };
 </script>
 </body>
 </html>
