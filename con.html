@@ -18,17 +18,14 @@ h1{font-size:24px;margin-bottom:6px}
 .input-group input:focus{border-color:#00c3ff}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;background:linear-gradient(135deg,#0077ff,#00c3ff);color:#fff;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px}
 
-/* فاصل بين طرق الدخول */
 .divider{display:flex;align-items:center;margin:20px 0;color:#7a93b4;font-size:13px}
 .divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.15)}
 .divider span{padding:0 12px}
 
-/* زر GitHub */
 .btn-github{width:100%;padding:13px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:#24292e;color:#fff;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s ease}
 .btn-github:hover{background:#2f363d;border-color:rgba(255,255,255,.4)}
 .btn-github svg{width:20px;height:20px;fill:currentColor}
 
-/* زر مداد */
 .btn-midad{width:100%;padding:13px;border:1px solid rgba(216,243,106,.45);border-radius:12px;background:#185b45;color:#fff;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.2s ease;margin-top:12px}
 .btn-midad:hover{background:#104934;border-color:#d8f36a}
 .btn-midad img{width:26px;height:26px;border-radius:8px;object-fit:cover;flex-shrink:0}
@@ -39,7 +36,6 @@ h1{font-size:24px;margin-bottom:6px}
 .links{margin-top:22px;font-size:14px;color:#9fb8e0}
 .links a{color:#00c3ff;text-decoration:none;font-weight:600}
 
-/* نافذة حفظ كلمة المرور */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;justify-content:center;align-items:center;z-index:100}
 .modal-overlay.show{display:flex}
 .modal{background:#12182b;border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:28px;width:90%;max-width:360px;text-align:center}
@@ -78,7 +74,6 @@ h1{font-size:24px;margin-bottom:6px}
     Continue with GitHub
   </button>
 
-  <!-- زر مداد: ضغطة واحدة مثل GitHub -->
   <button class="btn-midad" id="midadBtn">
     <img src="https://alislamiah.github.io/Alislamiah-AI/Midad.png" alt="مداد">
     Sign in with مداد
@@ -91,7 +86,6 @@ h1{font-size:24px;margin-bottom:6px}
   </div>
 </div>
 
-<!-- سؤال حفظ كلمة المرور -->
 <div class="modal-overlay" id="saveModal">
   <div class="modal">
     <h3>هل تريد حفظ كلمة المرور؟</h3>
@@ -107,7 +101,6 @@ h1{font-size:24px;margin-bottom:6px}
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
   import { getAuth, signInWithEmailAndPassword, signInWithPopup, GithubAuthProvider } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-firestore.js";
-  // يستخدم فقط لقراءة جلسة مداد الجاهزة
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
   const firebaseConfig = {
@@ -125,15 +118,13 @@ h1{font-size:24px;margin-bottom:6px}
   const db = getFirestore(app);
   const githubProvider = new GithubAuthProvider();
 
-  // --- مداد: قراءة الجلسة فقط ---
+  // --- مداد: قراءة الجلسة فقط (بدون توجيه) ---
   const SUPABASE_URL = "https://iinymsdcxkviigpvcurj.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_sN6tKiMytU1GVsPLcw2h-Q_KIY8LVzA";
-  const MIDAD_LOGIN_URL = "https://alislamiah.github.io/Midad/";
   const supabaseClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   let tempData = null;
 
-  /** حفظ الجلسة في Firestore */
   async function setCurrentUser(user) {
     const payload = {
       id: user.id || user.uid || "",
@@ -159,7 +150,6 @@ h1{font-size:24px;margin-bottom:6px}
     }, { merge: true });
   }
 
-  /** حفظ كلمة مرور في Firestore تحت المستخدم */
   async function savePasswordToFirestore(uid, item) {
     if (!uid) return;
     const ref = doc(db, "users", uid, "vault", "passwords");
@@ -173,7 +163,6 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  // دخول بالبريد وكلمة المرور
   async function login() {
     const email = document.getElementById("email").value.trim().toLowerCase();
     const password = document.getElementById("password").value;
@@ -208,7 +197,6 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  // دخول بـ GitHub (Popup)
   async function loginWithGitHub() {
     const msg = document.getElementById("msg");
     msg.textContent = "";
@@ -234,9 +222,7 @@ h1{font-size:24px;margin-bottom:6px}
     }
   }
 
-  // دخول بمداد: ضغطة واحدة — يقرأ الجلسة الجاهزة من Supabase
-  // إن وُجدت جلسة → يدخل مباشرة
-  // إن لم توجد → يحوّل لصفحة دخول مداد ثم يرجع
+  // دخول مداد: يقرأ الجلسة الموجودة في Supabase ويدخل مباشرة (بدون توجيه)
   async function loginWithMidad() {
     const msg = document.getElementById("msg");
     const midadBtn = document.getElementById("midadBtn");
@@ -249,13 +235,14 @@ h1{font-size:24px;margin-bottom:6px}
       if (error) throw error;
 
       const user = data?.session?.user;
+
       if (!user) {
-        // لا توجد جلسة → تحويل لصفحة مداد مع return_to
-        window.location.href = MIDAD_LOGIN_URL + "?return_to=" + encodeURIComponent(window.location.href);
+        msg.className = "message error";
+        msg.textContent = "لا توجد جلسة مداد نشطة. سجّل الدخول في مداد أولاً ثم ارجع هنا.";
         return;
       }
 
-      // جلسة موجودة → دخول مباشر
+      // جلسة موجودة → دخول مباشر بالبيانات
       const meta = user.user_metadata || {};
       tempData = {
         id: "midad-" + user.id,
@@ -264,13 +251,12 @@ h1{font-size:24px;margin-bottom:6px}
         password: "تسجيل عبر مداد",
         photoURL: meta.avatar_url || meta.picture || ""
       };
+
       document.getElementById("saveModal").classList.add("show");
     } catch (e) {
+      console.error(e);
       msg.className = "message error";
-      msg.textContent = "تعذّرت قراءة جلسة مداد، سيتم تحويلك لصفحة دخول مداد…";
-      setTimeout(() => {
-        window.location.href = MIDAD_LOGIN_URL + "?return_to=" + encodeURIComponent(window.location.href);
-      }, 800);
+      msg.textContent = "تعذّر قراءة جلسة مداد. تأكد أنك مسجّل الدخول في مداد في نفس المتصفح.";
     } finally {
       midadBtn.disabled = false;
     }
@@ -315,7 +301,6 @@ h1{font-size:24px;margin-bottom:6px}
     window.location.href = "index.html";
   }
 
-  // ربط الأزرار
   document.getElementById("loginBtn")?.addEventListener("click", login);
   document.getElementById("githubBtn")?.addEventListener("click", loginWithGitHub);
   document.getElementById("midadBtn")?.addEventListener("click", loginWithMidad);
