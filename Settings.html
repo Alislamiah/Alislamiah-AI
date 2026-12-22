@@ -554,6 +554,10 @@ body{
     background:#0d1a2c;color:#4da3ff;font-size:14px;cursor:pointer;
 }
 
+
+/* PAYMENT */
+.pay-input{width:100%;padding:14px;margin:8px 0;border:1px solid #1a2d45;border-radius:12px;background:#060c16;color:#fff;font-size:16px;outline:none}
+.pay-msg{color:#788aa3;font-size:13px;min-height:18px;margin:6px 2px}
 </style>
 
 </head>
@@ -647,6 +651,19 @@ body{
         </div>
 
         
+
+        <!-- ADD PAYMENT METHOD -->
+        <div class="setting" id="rowPayment" onclick="openPaymentMethod()">
+            <div class="setting-left">
+                <div class="icon">💳</div>
+                <div class="text">
+                    <h2>Add payment method</h2>
+                    <p id="paymentStatus">Alislamiah Credit card</p>
+                </div>
+            </div>
+            <div class="arrow">›</div>
+        </div>
+
         <!-- NOTIFICATIONS -->
         <div class="setting" id="rowNotifications" onclick="openNotificationsSettings()">
             <div class="setting-left">
@@ -2126,6 +2143,80 @@ window.addEventListener(
       .catch(function(err){ console.error(err); alert("فشل حفظ الإعداد"); });
   };
 
+
+  /* ===== Add payment method: Alislamiah Credit card ===== */
+  var paymentRef=function(uid){return db.collection("users").doc(uid).collection("settings").doc("payment");};
+  function setPaymentStatus(t){var e=document.getElementById("paymentStatus");if(e)e.textContent=t;}
+  function loadPaymentMethod(){
+    var u=auth.currentUser; if(!u){setPaymentStatus("Alislamiah Credit card");return;}
+    paymentRef(u.uid).get().then(function(snap){
+      var d=snap.exists?snap.data():null, rm=document.getElementById("removePaymentBtn");
+      if(d&&d.accountNumber){setPaymentStatus("Alislamiah Credit •• "+String(d.accountNumber).slice(-2)+" · Auto-pay on");if(rm)rm.style.display="block";}
+      else{setPaymentStatus("Alislamiah Credit card");if(rm)rm.style.display="none";}
+    }).catch(function(){});
+  }
+  window.openPaymentMethod=function(){
+    if(!auth.currentUser){window.location.href="signin.html";return;}
+    document.getElementById("paymentPopup").style.display="flex"; loadPaymentMethod();
+  };
+  window.closePaymentMethod=function(){document.getElementById("paymentPopup").style.display="none";};
+  window.savePaymentMethod=function(){
+    var u=auth.currentUser, msg=document.getElementById("paymentMsg"), btn=document.getElementById("savePaymentBtn");
+    var n=document.getElementById("creditAccountNumber").value.trim().replace(/\D/g,"");
+    var pw=document.getElementById("creditPassword").value;
+    if(!u){window.location.href="signin.html";return;}
+    if(!n||!pw){msg.textContent="Enter account number and password.";return;}
+    btn.disabled=true; btn.textContent="Checking…"; msg.textContent="";
+    /* Secondary app: verify Credit card WITHOUT replacing the Alislamiah AI session */
+    var creditApp;
+    try{creditApp=firebase.app("creditCard");}catch(e){creditApp=firebase.initializeApp(firebaseConfig,"creditCard");}
+    creditApp.auth().signInWithEmailAndPassword("credit"+n+"@alislamiah-credit.invalid",pw)
+    .then(function(cred){
+      var creditUid=cred.user.uid;
+      return creditApp.firestore().collection("accounts").doc(creditUid).get().then(function(snap){
+        var acc=snap.exists?snap.data():{};
+        return paymentRef(u.uid).set({
+          provider:"Alislamiah Credit card", accountNumber:String(acc.accountNumber||n),
+          creditUid:creditUid, autoPay:true,
+          updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+        },{merge:true});
+      }).then(function(){return creditApp.auth().signOut();});
+    }).then(function(){
+      document.getElementById("creditPassword").value="";
+      msg.textContent="Card added. Auto-pay is on for Alislamiah apps.";
+      loadPaymentMethod(); setTimeout(closePaymentMethod,700);
+    }).catch(function(err){
+      console.error(err); msg.textContent="Wrong account number or password.";
+    }).finally(function(){btn.disabled=false;btn.textContent="Add card";});
+  };
+  window.removePaymentMethod=function(){
+    var u=auth.currentUser; if(!u)return;
+    paymentRef(u.uid).delete().then(function(){loadPaymentMethod();closePaymentMethod();});
+  };
+  /* Charge any Alislamiah app subscription from the linked card:
+     AlislamiahPay.charge(amount,"Gemalot","Pro") -> Promise */
+  window.AlislamiahPay={charge:function(amount,appName,plan){
+    var u=auth.currentUser;
+    if(!u)return Promise.reject(new Error("Sign in first"));
+    return paymentRef(u.uid).get().then(function(snap){
+      var d=snap.exists?snap.data():null;
+      if(!d||!d.creditUid||d.autoPay!==true)throw new Error("No payment method");
+      var accRef=db.collection("accounts").doc(d.creditUid);
+      return db.runTransaction(function(tx){
+        return tx.get(accRef).then(function(accSnap){
+          if(!accSnap.exists)throw new Error("Credit account not found");
+          var balance=Number(accSnap.data().balance||0);
+          if(balance<amount)throw new Error("Insufficient balance");
+          tx.update(accRef,{balance:balance-amount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+          tx.set(accRef.collection("transactions").doc(),{
+            type:"subscription",amount:-amount,app:appName||"Alislamiah",plan:plan||"",
+            userUid:u.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+          return balance-amount;
+        });
+      });
+    });
+  }};
+
   function initAccountUI(){
     var toggle = document.getElementById("accountsToggleBtn");
     var panel = document.getElementById("accountsPanel");
@@ -2204,7 +2295,7 @@ window.addEventListener(
         if(fsUser && fsUser.name) profile.name = fsUser.name;
         memoryUser = profile;
         memoryAccounts = [profile];
-        renderAvatar(profile);
+        renderAvatar(profile); loadPaymentMethod();
         return saveUserToFirestore(fbUser.uid, {
           name: profile.name, email: profile.email, photoURL: profile.photoURL || ""
         });
@@ -2222,5 +2313,18 @@ window.addEventListener(
 })();
 </script>
 
+
+<div class="popup" id="paymentPopup" onclick="if(event.target===this)closePaymentMethod()">
+  <div class="popup-box">
+    <div class="popup-title">Add payment method</div>
+    <p class="pay-msg">Alislamiah Credit card 💳 — subscriptions in Alislamiah apps will be charged automatically from this card.</p>
+    <input class="pay-input" id="creditAccountNumber" inputmode="numeric" placeholder="Account number">
+    <input class="pay-input" id="creditPassword" type="password" placeholder="Password">
+    <div class="pay-msg" id="paymentMsg"></div>
+    <button class="close" id="savePaymentBtn" onclick="savePaymentMethod()">Add card</button>
+    <button class="close" id="removePaymentBtn" style="display:none;background:#3a1620" onclick="removePaymentMethod()">Remove card</button>
+    <button class="close" style="background:#12243b" onclick="closePaymentMethod()">Cancel</button>
+  </div>
+</div>
 </body>
 </html>
